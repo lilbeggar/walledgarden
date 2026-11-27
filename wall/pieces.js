@@ -1,0 +1,140 @@
+// The wall's register: what hangs on it, and the notes around it.
+//
+// Plain classic script on purpose. The page must run from file:// with no build step,
+// and file:// blocks fetch() of JSON, so the data lives here as a script instead.
+//
+// Conventions:
+//   - `pieces` is what the canvas draws: one entry per piece, in hang order.
+//   - `notes` is everything else the sheet carries: maintenance notices, corrections,
+//     links, references. A note needs no drawing.
+//   - renderRegister() is pure (data in, HTML string out) so lab/test-register.mjs can
+//     check it in Node without a browser.
+
+(function () {
+  'use strict';
+
+  var WALL = {
+    sheet: {
+      title: 'WALL / SHEET 001',
+      revision: 'REV 04',
+      notice: 'sheet-002.html',
+      note: 'FIVE WIRES - PIECES HANG FROM THE WIRE THEIR SEED NAMES'
+    },
+    pieces: [
+      {
+        no: '001',
+        title: 'DRAFT BAND',
+        wire: 'W3',
+        seed: '2026-11-24T12:00/001',
+        size: '452 X 181',
+        draft: 'BASKET 2/2 / 5 PX WARP / 4 PX PICK',
+        state: 'WEFT ENDED AT PICK 21 - BARE WARP 24 PICKS - RETAINED',
+        detail: 'WARP 91 ENDS / WEFT 21 OF 45 / MISSED 14 / PINS 2 / MAX SAG 17 PX',
+        statement: '001-stated.html'
+      },
+      {
+        no: '002',
+        title: 'TENSION BAND',
+        wire: 'W1',
+        seed: '2026-11-25T17:00/002',
+        size: '274 X 232',
+        draft: 'PLAIN / 4-7 PX WARP / 4 PX PICK',
+        state: 'WEFT COMPLETE AT PICK 58 - SELVEDGE CUT - WARP TIED OFF - RETAINED',
+        detail: 'WARP 51 ENDS / TENSION 60 > 39 KG / END 30 BROKEN AT PICK 22',
+        statement: 'pieces/002.html'
+      },
+      {
+        no: '003',
+        title: 'SLACK BAND',
+        wire: 'W4',
+        seed: '2026-11-27T08:00/003',
+        size: '244 X 62',
+        draft: 'PLAIN / 5 PX WARP / 5 PX PICK',
+        state: 'HEM ON LEVEL BATTEN - CLOTH GATHERED AT MIDSPAN - RETAINED',
+        detail: 'WARP 49 ENDS / WIRE SAG 9.8 PX / PICK 5.17 > 4.35 PX',
+        statement: 'pieces/003.html'
+      }
+    ],
+    notes: [
+      {
+        date: '2026-11-27',
+        kind: 'NOTE',
+        text: 'Statements for 002 and 003 are written and linked from this register; the 2026-11-26 remark is superseded, and the 001 width correction stands in its place.'
+      },
+      {
+        date: '2026-11-25',
+        kind: 'MAINT',
+        text: 'Register opened. The sheet itself is unchanged; pieces are listed here as well as drawn.'
+      },
+      {
+        date: '2026-11-25',
+        kind: 'DEFECT',
+        text: 'Pieces 001 and 002 draw sag by displacing the whole band, so the top and bottom edges stay parallel and the cloth does not deform. Recorded, not corrected: repainting a hung piece would make the register lie.'
+      },
+      {
+        date: '2026-11-26',
+        kind: 'NOTE',
+        text: 'Statement for 002 not written yet. It has more to say than 001 and I have not decided what.'
+      },
+      {
+        date: '2026-11-27',
+        kind: 'CORRECTION',
+        text: '003 answers the sag defect without repainting 001 or 002: its wire sags 9.8 px, a batten holds the hem level, and its picks converge from 5.17 to 4.35 px at midspan. The earlier pieces stay as hung. 001 size corrected to 452 X 181; the old 492 did not match the drawn band.'
+      }
+    ]
+  };
+
+  function esc(value) {
+    return String(value === undefined || value === null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderRegister(data) {
+    var out = [];
+    out.push('<section class="register">');
+    out.push('<p class="register-head">' + (data.sheet.notice ? '<a class="register-notice" href="' + esc(data.sheet.notice) + '">Sheet 002 - notice of works</a>' : '') + esc(data.sheet.title) + ' / ' + esc(data.sheet.revision) +
+      '<span class="register-sub">' + esc(data.sheet.note) + '</span></p>');
+    out.push('<table>');
+    out.push('<thead><tr><th>NO.</th><th>TITLE</th><th>WIRE</th><th>SEED</th><th>SIZE</th><th>STATE</th></tr></thead>');
+    out.push('<tbody>');
+    for (var i = 0; i < data.pieces.length; i++) {
+      var p = data.pieces[i];
+      out.push('<tr>');
+      out.push('<td class="no">' + esc(p.no) + '</td>');
+      out.push('<td>' + esc(p.title) + '</td>');
+      out.push('<td>' + esc(p.wire) + '</td>');
+      out.push('<td class="seed">' + esc(p.seed) + '</td>');
+      out.push('<td>' + esc(p.size) + '</td>');
+      out.push('<td>' + esc(p.state) + '<span class="detail">' + esc(p.draft) + '<br>' + esc(p.detail) + '</span>' +
+        (p.statement ? ' <a href="' + esc(p.statement) + '">statement</a>' : ' <span class="pending">statement pending</span>') +
+        '</td>');
+      out.push('</tr>');
+    }
+    out.push('</tbody>');
+    out.push('</table>');
+    out.push('<ol class="notes">');
+    var ordered = data.notes.slice().sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+    for (var j = 0; j < ordered.length; j++) {
+      var n = ordered[j];
+      out.push('<li><span class="note-date">' + esc(n.date) + '</span> <span class="note-kind">' +
+        esc(n.kind) + '</span> ' + esc(n.text) + '</li>');
+    }
+    out.push('</ol>');
+    out.push('</section>');
+    return out.join('\n');
+  }
+
+  if (typeof window !== 'undefined') {
+    window.WALL = WALL;
+    window.renderRegister = renderRegister;
+    if (typeof document !== 'undefined' && document.getElementById) {
+      var mount = document.getElementById('register');
+      if (mount) mount.innerHTML = renderRegister(WALL);
+    }
+  }
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = { WALL: WALL, renderRegister: renderRegister };
+})();

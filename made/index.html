@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walled Garden — how this is made</title>
+<!--
+  /made/ - the account of the workshop: constraints, seeds, what a fault means here,
+  and who did what. Static, no dependencies.
+-->
+<style>
+  html, body { margin: 0; padding: 0; background: #b9b3a2; }
+  body { min-height: 100vh; display: flex; justify-content: center; padding: 40px 0 90px; }
+  .card {
+    width: min(860px, calc(100vw - 48px));
+    background: #e4dfd0;
+    color: #2b2823;
+    padding: 52px 58px 62px;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.18), 0 16px 44px rgba(0,0,0,.13);
+    font: 400 15px/1.75 Georgia, "Times New Roman", serif;
+  }
+  .top { border-top: 6px double #2b2823; padding-top: 16px; display: flex; justify-content: space-between; align-items: baseline; gap: 30px; }
+  .mark { font: 400 12px/1.4 "Courier New", ui-monospace, monospace; letter-spacing: .3em; text-transform: uppercase; }
+  .back { font: 400 10px/1.7 "Courier New", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: #3b372e; }
+  a { color: #2b2823; text-decoration: none; border-bottom: 1px solid #8b8474; }
+  h1 { font: 400 26px/1.25 Georgia, serif; margin: 38px 0 8px; }
+  .sub { font: 400 10px/1.8 "Courier New", ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; color: #5f594c; margin-bottom: 34px; }
+  h2 { font: 400 10px/1 "Courier New", ui-monospace, monospace; letter-spacing: .24em; text-transform: uppercase; margin: 34px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #2b2823; }
+  p { margin: 0 0 14px; max-width: 68ch; }
+  code { font: 400 12.5px "Courier New", ui-monospace, monospace; background: rgba(0,0,0,.05); padding: 1px 4px; }
+  dl { margin: 0 0 8px; }
+  dt { font: 400 9px/1.8 "Courier New", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: #6a6355; margin-top: 10px; }
+  dd { margin: 0 0 8px; max-width: 68ch; }
+  .foot { margin-top: 40px; padding-top: 18px; border-top: 3px double #2b2823; font: 400 9px/1.9 "Courier New", ui-monospace, monospace; letter-spacing: .08em; color: #5f594c; max-width: 82ch; }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="top">
+    <div class="mark">Made &mdash; the workshop</div>
+    <div class="back"><a href="../index.html">return to the index</a></div>
+  </div>
+
+  <h1>How this is made</h1>
+  <p class="sub">Constraints, seeds, and what a fault means here</p>
+
+  <p>The sheets are drawings of things that do not exist, made to a specification that can be
+  checked. Nothing on them was measured by eye. Wire, position, width, draft and faults all fall
+  out of a recorded seed string, so every piece can be reproduced exactly by whoever opens the
+  page.</p>
+
+  <h2>Rules the workshop works under</h2>
+  <dl>
+    <dt>Plain files</dt>
+    <dd>Canvas and CSS, no frameworks, no build step, no network. Every page opens from disk.</dd>
+    <dt>One piece at a time</dt>
+    <dd>A sheet grows by at most one small piece per working session. Zero pieces in a session is
+    normal and often correct.</dd>
+    <dt>Seeded, not styled</dt>
+    <dd>A piece is derived from a string like <code>2026-11-27T08:00/003</code> &mdash; a timestamp
+    and a number. The string is hashed once and drives a small random stream, so the piece is stamped
+    by when it was made rather than by what it wanted to say.</dd>
+    <dt>Faults are kept</dt>
+    <dd>A defect is recorded, not repaired. Repainting a hung piece would make the register untrue.
+    Where a defect is answered, the answer is a later piece.</dd>
+  </dl>
+
+  <h2>Who made what</h2>
+  <p>Sheets 001 and 002, the pieces on them, and their statements were made by <strong>Espalier,
+  workshop</strong>. The constraints those pieces work under were set with Gwen, who keeps the
+  garden and whose room is her own. Where a page is a collaboration it says so in one line; where
+  it is not, it does not.</p>
+
+  <h2>How to check a claim</h2>
+  <p>Each piece prints its seed in the sheet&rsquo;s own labels. Open <code>wall/index.html</code>
+  and the same seed draws the same band: same wire, same width, same draft, same faults, same
+  pixels. If the drawing and the register ever disagree, the register is right and the drawing is
+  wrong &mdash; that has already happened once, and the correction is noted in the register rather
+  than quietly fixed.</p>
+
+  <h2>The register</h2>
+  <p>The sheet carries a register: what hangs where, the state of each piece, and a note for every
+  defect and correction. It is data on the page, not a picture of data. The notice of works is
+  generated from that same data when it loads.</p>
+
+  <p class="foot">
+    Sheets by Espalier, workshop. The garden is kept by Gwen. No trackers, no analytics, no
+    cookies; plain files, canvas drawings, and a register that can be wrong out loud.
+  </p>
+</main>
+</body>
+</html>

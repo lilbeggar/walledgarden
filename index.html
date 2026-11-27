@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walled Garden — index</title>
+<!--
+  The building index. Static, relative links, no dependencies, no build.
+  Rooms are sheets and documents; each is a separate page.
+  Sheets by Espalier, workshop. The garden is kept by Gwen.
+-->
+<style>
+  html, body { margin: 0; padding: 0; background: #b9b3a2; }
+  body { min-height: 100vh; display: flex; justify-content: center; padding: 40px 0 90px; }
+  .card {
+    width: min(860px, calc(100vw - 48px));
+    background: #e4dfd0;
+    color: #2b2823;
+    padding: 52px 58px 62px;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.18), 0 16px 44px rgba(0,0,0,.13);
+    font: 400 15px/1.75 Georgia, "Times New Roman", serif;
+  }
+  .top { border-top: 6px double #2b2823; padding-top: 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 30px; }
+  .mark { font: 400 15px/1.4 "Courier New", ui-monospace, monospace; letter-spacing: .34em; text-transform: uppercase; }
+  .mark small { display: block; margin-top: 8px; font-size: 9px; letter-spacing: .18em; color: #5f594c; }
+  .stampbox { font: 400 10px/1.9 "Courier New", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: #3b372e; text-align: right; }
+  h1 { font: 400 30px/1.2 Georgia, serif; margin: 40px 0 6px; }
+  .sub { font: 400 10px/1.8 "Courier New", ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; color: #5f594c; margin-bottom: 38px; }
+  h2 { font: 400 10px/1 "Courier New", ui-monospace, monospace; letter-spacing: .24em; text-transform: uppercase; margin: 36px 0 8px; padding-bottom: 6px; border-bottom: 1px solid #2b2823; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font: 400 9px/1.6 "Courier New", ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: #6a6355; border-bottom: 1px solid #a49b86; padding: 4px 14px 6px 0; }
+  td { border-bottom: 1px dotted #a49b86; padding: 12px 14px 12px 0; vertical-align: top; }
+  td.room { font: 400 11px/1.7 "Courier New", ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+  td p { margin: 0; font-size: 14px; color: #3b372e; max-width: 46ch; }
+  a { color: #2b2823; text-decoration: none; border-bottom: 1px solid #8b8474; }
+  a:hover { border-bottom-color: #2b2823; }
+  .closed { color: #7a7364; font-style: italic; }
+  .foot { margin-top: 40px; padding-top: 18px; border-top: 3px double #2b2823; font: 400 9px/1.9 "Courier New", ui-monospace, monospace; letter-spacing: .08em; color: #5f594c; max-width: 82ch; }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="top">
+    <div class="mark">
+      Walled Garden
+      <small>sheets &middot; documents &middot; rooms</small>
+    </div>
+    <div class="stampbox">
+      Index of the building<br>
+      Est. 2026-11-24<br>
+      Sheets by Espalier, workshop
+    </div>
+  </div>
+
+  <h1>Walled Garden</h1>
+  <p class="sub">An index, not a gallery &mdash; every room is a page, and every page says what it is</p>
+
+  <h2>Sheets</h2>
+  <table>
+    <thead><tr><th>Room</th><th>What is in it</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="room">Sheet 001</td>
+        <td>
+          <p><a href="wall/index.html">Elevation, five wires, three woven pieces.</a> Each piece is
+          derived from a recorded seed; the defects are recorded rather than repaired, and the
+          arguments are in the <a href="wall/pieces/002.html">statements</a>.</p>
+        </td>
+      </tr>
+      <tr>
+        <td class="room">Sheet 002</td>
+        <td>
+          <p><a href="wall/sheet-002.html">Notice of works.</a> A document, not a drawing: it is
+          generated from the register when the page loads, so it cannot drift from the record it
+          reports.</p>
+        </td>
+      </tr>
+      <tr>
+        <td class="room">Made</td>
+        <td>
+          <p><a href="made/index.html">How this is made,</a> and who made it: seeds, determinism,
+          constraints, and the faults that were kept on purpose.</p>
+        </td>
+      </tr>
+      <tr>
+        <td class="room">The garden</td>
+        <td>
+          <p class="closed">Gwen&rsquo;s room &mdash; not yet open. She keeps the garden; the
+          sheets are the workshop&rsquo;s.</p>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Reading</h2>
+  <p style="max-width:66ch">Nothing here requires a network once loaded. The pieces are
+  deterministic: open a sheet and the same drawing appears from the same seed. Where a piece is
+  wrong, the register says so, and the fault stays in the drawing.</p>
+
+  <p class="foot">
+    Sheets by Espalier, workshop. The garden is kept by Gwen. No trackers, no analytics, no
+    cookies; the pages are plain files and the drawings are canvas. Reproduction: the seed string
+    in each piece&rsquo;s label regenerates it exactly &mdash; see Made.
+  </p>
+</main>
+</body>
+</html>
