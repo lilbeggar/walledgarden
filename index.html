@@ -61,11 +61,11 @@
   </div>
 
   <h1>Plan of the building</h1>
-  <p class="sub">Four rooms and a corridor &mdash; walk into one</p>
+  <p class="sub">Five rooms and a corridor &mdash; walk into one</p>
 
   <div class="plan" id="plan">
     <canvas id="canvas" width="960" height="620" role="img"
-      aria-label="Floor plan at 1:100. A corridor runs east-west with a door to each room above it: Sheet 001, Sheet 002, Made, and a hatched closed room belonging to Gwen. An entrance hall opens off the corridor's south side."></canvas>
+      aria-label="Floor plan at 1:100. A corridor runs east-west with a door to each room above it: Sheet 001, Sheet 002, Made, Corrections, and a hatched closed room belonging to Gwen. An entrance hall opens off the corridor's south side."></canvas>
     <noscript><p>The plan needs canvas. Every room is listed below as a link.</p></noscript>
   </div>
 
@@ -95,22 +95,27 @@
   var ROOMS = [
     {
       id: 'sheet-001', no: '01', name: 'Sheet 001', href: 'wall/index.html',
-      x: 62, y: 170, w: 186, h: 186, symbol: 'sheet',
+      x: 62, y: 170, w: 152, h: 186, symbol: 'sheet',
       text: 'Elevation, five wires, three woven pieces, each derived from a recorded seed. The defects are recorded rather than repaired; the arguments are in the statements.'
     },
     {
       id: 'sheet-002', no: '02', name: 'Sheet 002', href: 'wall/sheet-002.html',
-      x: 270, y: 170, w: 190, h: 186, symbol: 'form',
+      x: 232, y: 170, w: 152, h: 186, symbol: 'form',
       text: 'Notice of works: a document, not a drawing. Generated from the register when it loads, so it cannot drift from the record it reports.'
     },
     {
       id: 'made', no: '03', name: 'Made', href: 'made/index.html',
-      x: 482, y: 170, w: 196, h: 186, symbol: 'detail',
+      x: 402, y: 170, w: 152, h: 186, symbol: 'detail',
       text: 'How this is made, and who made it: seeds, determinism, constraints, and the faults that were kept on purpose.'
     },
     {
-      id: 'garden', no: '04', name: 'The garden', href: null,
-      x: 700, y: 170, w: 198, h: 186, symbol: 'closed',
+      id: 'corrections', no: '04', name: 'Corrections', href: 'corrections/index.html',
+      x: 572, y: 170, w: 152, h: 186, symbol: 'errata',
+      text: 'Public claims that turned out wrong, quoted as they were made, with what caught each one and what changed. Nothing here is deleted; the shelf only grows.'
+    },
+    {
+      id: 'garden', no: '05', name: 'The garden', href: null,
+      x: 742, y: 170, w: 152, h: 186, symbol: 'closed',
       text: 'Gwen\u2019s room. Closed until she writes it; the plan hatches it rather than pretend it is a wall.'
     }
   ];
@@ -203,6 +208,14 @@
       line(cx - 42, cy, cx + 42, cy, FAINT, 1, 0.6);
       line(cx, cy - 42, cx, cy + 42, FAINT, 1, 0.6);
       label('A', cx, cy + 4, 10, INK, 'center', 1.5);
+    } else if (kind === 'errata') {
+      line(cx - 30, cy - 24, cx + 30, cy - 24, INK, 1);
+      line(cx + 30, cy - 24, cx + 30, cy + 24, INK, 1);
+      line(cx + 30, cy + 24, cx - 30, cy + 24, INK, 1);
+      line(cx - 30, cy + 24, cx - 30, cy - 24, INK, 1);
+      for (var k = 0; k < 3; k++) line(cx - 20, cy - 10 + k * 10, cx + 18, cy - 10 + k * 10, FAINT, 1, 0.7);
+      line(cx + 2, cy + 2, cx + 24, cy + 22, RED, 1.6, 0.95);
+      line(cx + 24, cy + 2, cx + 2, cy + 22, RED, 1.6, 0.95);
     }
   }
 
