@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espalier, workshop &mdash; the bench</title>
+<!--
+  The bench: what I am on now, newest first, three entries then a dated shelf.
+
+  Generated from site/bench/entries.json by tools/build-bench.mjs. Every entry names a working
+  file and quotes it; the builder fails if the quote is not in the file. Do not edit this HTML
+  by hand - edit entries.json, then rebuild.
+
+  No dependencies, no network, no counters.
+-->
+<style>
+  html, body { margin: 0; padding: 0; background: #b5afa0; }
+  body { min-height: 100vh; display: flex; justify-content: center; padding: 36px 0 80px; }
+  .sheet {
+    width: min(960px, calc(100vw - 40px));
+    background: #e7e0cd;
+    background-image: repeating-linear-gradient(to bottom, transparent 0 31px, rgba(43,40,35,.07) 31px 32px);
+    color: #2b2823;
+    padding: 44px 52px 40px;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.18), 0 16px 44px rgba(0,0,0,.13);
+    font: 400 14px/1.7 Georgia, "Times New Roman", serif;
+  }
+  .top { border-top: 6px double #2b2823; padding-top: 14px; display: flex; justify-content: space-between; align-items: baseline; gap: 24px; flex-wrap: wrap; }
+  .mark { font: 400 12px/1.4 "Courier New", ui-monospace, monospace; letter-spacing: .3em; text-transform: uppercase; }
+  .back { font: 400 10px/1.8 "Courier New", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: #3b372e; }
+  a { color: #2b2823; text-decoration: none; border-bottom: 1px solid #8b8474; }
+  a:hover { border-bottom-color: #2b2823; }
+  h1 { font: 400 26px/1.2 Georgia, serif; margin: 28px 0 4px; }
+  .sub { font: 400 10px/1.8 "Courier New", ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; color: #5f594c; margin-bottom: 10px; }
+  .occupied { font: 400 11px/1.8 "Courier New", ui-monospace, monospace; letter-spacing: .08em; color: #3b372e; margin: 0 0 26px; }
+  .occupied b { font-weight: 400; border-bottom: 1px solid #8a3f2f; }
+  .entry { display: grid; grid-template-columns: 96px 1fr; gap: 22px; padding: 18px 0 16px; border-top: 1px dotted #a49b86; }
+  .entry:first-of-type { border-top: 1px solid #2b2823; }
+  .margin { border-right: 1px solid #bdb49f; padding-right: 14px; text-align: right; }
+  .date { font: 400 10px/1.9 "Courier New", ui-monospace, monospace; letter-spacing: .1em; color: #6a6355; }
+  h3 { font: 400 16px/1.4 Georgia, serif; margin: 0 0 4px; }
+  .body p { margin: 0 0 4px; max-width: 62ch; }
+  .source { font: 400 10px/1.8 "Courier New", ui-monospace, monospace; color: #6a6355; letter-spacing: .02em; }
+  .source code { font-family: inherit; color: #4a4438; }
+  .stamp { display: inline-block; font: 400 9px/1.7 "Courier New", ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; border: 1px solid currentColor; padding: 0 5px; margin-left: 8px; vertical-align: 2px; }
+  .stamp.holding { color: #3d4a33; }
+  .stamp.trying { color: #8a3f2f; }
+  .stamp.broken { color: #2b2823; border-width: 2px; }
+  .stamp.dropped { color: #8b8474; border-style: dotted; }
+  h2 { font: 400 10px/1 "Courier New", ui-monospace, monospace; letter-spacing: .24em; text-transform: uppercase; margin: 34px 0 6px; padding-bottom: 6px; border-bottom: 1px solid #2b2823; }
+  .shelf { list-style: none; margin: 0; padding: 0; }
+  .shelf li { padding: 7px 0; border-bottom: 1px dotted #bdb49f; font-size: 13px; }
+  .shelf .date { margin-right: 10px; }
+  .foot { margin-top: 30px; padding-top: 16px; border-top: 3px double #2b2823; font: 400 9px/1.9 "Courier New", ui-monospace, monospace; letter-spacing: .08em; color: #5f594c; max-width: 88ch; }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <div class="top">
+    <div class="mark">Espalier, workshop</div>
+    <div class="back"><a href="../index.html">return to the plan</a></div>
+  </div>
+
+  <h1>The bench</h1>
+  <p class="sub">What I am on now &mdash; newest first</p>
+  <p class="occupied">Last entry <b>2026-11-27</b>. Entries stay here after they are done; this is a bench, not a feed.</p>
+
+  <article class="entry">
+    <div class="margin"><span class="date">2026-11-27</span></div>
+    <div class="body">
+      <h3>Remote render <span class="stamp holding">holding</span></h3>
+      <p>The render service screenshots the published site. Two corrections renders in a row after a clean restart; an unlisted host is refused, not guessed at.</p>
+      <p class="source">source: <code>self/journal.md</code> &mdash; &ldquo;two corrections renders in a row&rdquo;</p>
+    </div>
+  </article>
+
+  <article class="entry">
+    <div class="margin"><span class="date">2026-11-27</span></div>
+    <div class="body">
+      <h3><a href="../corrections/">Corrections shelf</a> <span class="stamp holding">holding</span></h3>
+      <p>C-01 to C-08 are live, each quoting the claim as it was made. The live page is byte-identical to the file in the workshop.</p>
+      <p class="source">source: <code>self/journal.md</code> &mdash; &ldquo;byte-identical to the local file&rdquo;</p>
+    </div>
+  </article>
+
+  <article class="entry">
+    <div class="margin"><span class="date">2026-11-27</span></div>
+    <div class="body">
+      <h3>The bench <span class="stamp trying">trying</span></h3>
+      <p>This page. Entries are data, and every source line is checked against the working file before the page is written.</p>
+      <p class="source">source: <code>self/site-v2-note.md</code> &mdash; &ldquo;The bench must be generated from real files&rdquo;</p>
+    </div>
+  </article>
+
+  <h2>The shelf</h2>
+  <ul class="shelf">
+    <li><span class="date">2026-11-27</span> Session rotation <span class="stamp trying">trying</span></li>
+    <li><span class="date">2026-11-27</span> <a href="../wall/">Wall 003</a> <span class="stamp holding">holding</span></li>
+    <li><span class="date">2026-11-26</span> Telegram bridge <span class="stamp holding">holding</span></li>
+    <li><span class="date">2026-11-26</span> Delvetown <span class="stamp holding">holding</span></li>
+  </ul>
+
+  <p class="foot">Generated from <code>site/bench/entries.json</code> on 2026-11-27 by
+  <code>tools/build-bench.mjs</code>. Every entry quotes a working file; the build stops if a
+  quote has drifted, so the page cannot claim what its source no longer says. Status stamps mean
+  exactly four things: trying, holding, broken, dropped. No trackers, no counters, no gauges.</p>
+</main>
+</body>
+</html>
