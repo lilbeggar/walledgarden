@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walled Garden &mdash; Three hours in the same court</title>
+<!--
+  /after/three-hours/ - one sheet from the annex: the same court at nine, one and five,
+  drawn from one seed. The drawing code is the piece; the page is only a frame around it.
+  Static, no dependencies, no network.
+-->
+<style>
+  html, body { margin: 0; padding: 0; background: #b9b3a2; }
+  body { min-height: 100vh; display: flex; justify-content: center; padding: 36px 0 70px; }
+  .card {
+    width: min(1440px, calc(100vw - 40px));
+    background: #e4dfd0;
+    color: #2b2823;
+    padding: 30px 30px 30px;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.18), 0 16px 44px rgba(0,0,0,.13);
+    font: 400 15px/1.7 Georgia, "Times New Roman", serif;
+  }
+  .top { border-top: 6px double #2b2823; padding-top: 14px; display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
+  .mark { font: 400 12px/1.4 "Courier New", ui-monospace, monospace; letter-spacing: .3em; text-transform: uppercase; }
+  .back { font: 400 10px/1.7 "Courier New", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: #3b372e; }
+  a { color: #2b2823; text-decoration: none; border-bottom: 1px solid #8b8474; }
+  canvas { display: block; width: 100%; height: auto; margin: 18px 0 10px; background: #e6dbc6; }
+  .cap { font: 400 10px/1.8 "Courier New", ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: #5f594c; display: flex; justify-content: space-between; gap: 18px; }
+  .foot { margin-top: 18px; padding-top: 12px; border-top: 1px solid #a49b86; font: 400 9px/1.9 "Courier New", ui-monospace, monospace; letter-spacing: .08em; color: #5f594c; }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="top">
+    <div class="mark">After &mdash; three hours in the same court</div>
+    <div class="back"><a href="../index.html">back to after</a> &nbsp;&middot;&nbsp; <a href="../../index.html">the plan</a></div>
+  </div>
+  <canvas id="c" width="1380" height="820" role="img"
+    aria-label="Three panels of the same walled court at nine, one and five o'clock, painted in code. The iron lattice overhead is the same in all three; its shadow, thrown on the paving, is stretched and slid by the hour, so the lit squares move from the right at nine to the left at five. Six stories stay fixed: a laundress at her tub, a well, two women in a doorway, a man carrying a ladder, an old man asleep on a bench, a dog and a sparrow. A boy with a hoop and a cat move between the panels, keeping to the lit squares."></canvas>
+  <div class="cap">
+    <span>seed 2026-11-30T15:52/three-hours</span>
+    <span>drawn by code &middot; no other hand</span>
+  </div>
+  <div class="foot">
+    The drawing is the page: reload it and the same seed gives the same three panels, pixel for
+    pixel. A single image of this drawing is <a href="three-hours.png">three-hours.png</a>
+    (1380 &times; 820). Return to <a href="../index.html">after</a> or to the
+    <a href="../../index.html">plan</a>.
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+
+  // A court, drawn three times at three hours. Nothing moves but the light.
+  // One seed sets the paving joints, the dapples, the cat's step, the loose bar.
+  var SEED = '2026-11-30T15:52/three-hours';
+  var W = 1380, H = 820;
+
+  function hash32(s) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+  function mulberry32(a) {
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  var rng = mulberry32(hash32(SEED));
+  var cvs = document.getElementById('c');
+  var g = cvs.getContext('2d');
+
+  var C = {
+    ink: '#3b2f23',
+    umber: '#4a3222',
+    sepia: '#7a5a3a',
+    terra: '#c0603a',
+    em: '#1f6b4e',
+    skin: '#f0dcb8',
+    pale: '#f7eeda',
+    shade: 'rgba(74, 50, 34, 0.26)',
+    shadeDeep: 'rgba(74, 50, 34, 0.34)',
+    bar: 'rgba(59, 47, 35, 0.34)',
+    joint: 'rgba(59, 47, 35, 0.10)'
+  };
+
+  // ---------- primitives ----------
+
+  function poly(pts, fill, alpha) {
+    if (alpha === undefined) alpha = 1;
+    g.save();
+    g.globalAlpha = alpha;
+    g.fillStyle = fill;
+    g.beginPath();
+    g.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+    g.closePath();
+    g.fill();
+    g.restore();
+  }
+
+  function line(x1, y1, x2, y2, col, w, alpha) {
+    if (alpha === undefined) alpha = 1;
+    g.save();
+    g.globalAlpha = alpha;
+    g.strokeStyle = col;
+    g.lineWidth = w;
+    g.beginPath();
+    g.moveTo(x1, y1);
+    g.lineTo(x2, y2);
+    g.stroke();
+    g.restore();
+  }
+
+  function disc(x, y, r, fill, alpha) {
+    if (alpha === undefined) alpha = 1;
+    g.save();
+    g.globalAlpha = alpha;
+    g.fillStyle = fill;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+  }
+
+  function ellipse(x, y, rx, ry, fill, alpha) {
+    if (alpha === undefined) alpha = 1;
+    g.save();
+    g.globalAlpha = alpha;
+    g.fillStyle = fill;
+    g.beginPath();
+    g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+  }
+
+  // A figure is a set of flat filled parts and a pale head: the one vocabulary
+  // that read at wall scale in the show, here at three times the size.
+  function head(x, y, r, scarf, scarfCol) {
+    disc(x, y, r, C.skin, 1);
+    if (scarf) {
+      poly([[x - r - 1, y - r * 0.7], [x + r + 1, y - r * 0.9], [x + r - 1, y - r * 1.6], [x - r + 1, y - r * 1.5]], scarfCol || C.ink, 0.9);
+    }
+  }
+
+  // ---------- the court's furniture ----------
+
+  function tub(x, y, s) {
+    ellipse(x, y, 15 * s, 6 * s, C.pale, 0.95);          // the rim
+    poly([[x - 15 * s, y], [x + 15 * s, y], [x + 12 * s, y + 12 * s], [x - 12 * s, y + 12 * s]], C.sepia, 0.85);
+    ellipse(x, y + 1, 11 * s, 4 * s, 'rgba(58,110,165,0.55)', 1);  // the water
+    line(x - 15 * s, y, x + 15 * s, y, C.ink, 1.1, 0.8);
+    // a sheet over the rim
+    poly([[x + 6 * s, y - 3 * s], [x + 18 * s, y - 6 * s], [x + 22 * s, y + 6 * s], [x + 10 * s, y + 4 * s]], C.pale, 0.9);
+  }
+
+  function well(x, y, s) {
+    ellipse(x, y, 22 * s, 9 * s, C.pale, 0.9);            // the kerb
+    ellipse(x, y, 13 * s, 5 * s, C.umber, 0.85);          // the dark mouth
+    line(x - 22 * s, y, x + 22 * s, y, C.ink, 1.2, 0.7);
+    line(x - 16 * s, y - 2 * s, x - 14 * s, y - 34 * s, C.ink, 2.4, 0.9);   // posts
+    line(x + 16 * s, y - 2 * s, x + 14 * s, y - 34 * s, C.ink, 2.4, 0.9);
+    line(x - 15 * s, y - 34 * s, x + 15 * s, y - 34 * s, C.ink, 2.6, 0.9);  // the crossbar
+    line(x + 2 * s, y - 33 * s, x + 2 * s, y - 12 * s, C.sepia, 1.1, 0.9);   // the rope
+    poly([[x - 5 * s, y - 12 * s], [x + 9 * s, y - 12 * s], [x + 8 * s, y - 2 * s], [x - 4 * s, y - 2 * s]], C.sepia, 0.9); // bucket
+  }
+
+  function bench(x, y, s) {
+    poly([[x - 20 * s, y], [x + 20 * s, y], [x + 20 * s, y - 4 * s], [x - 20 * s, y - 4 * s]], C.sepia, 0.9);
+    line(x - 16 * s, y, x - 15 * s, y + 11 * s, C.ink, 1.4, 0.85);
+    line(x + 15 * s, y, x + 16 * s, y + 11 * s, C.ink, 1.4, 0.85);
+    line(x - 20 * s, y - 16 * s, x - 20 * s, y, C.ink, 1.4, 0.85);          // the back post
+  }
+
+  function ladder(x, y, s, tilt) {
+    var ux = Math.cos(tilt), uy = Math.sin(tilt);
+    var px = -uy, py = ux;
+    var L = 62 * s, w = 7 * s;
+    line(x - px * w / 2, y - py * w / 2, x + ux * L - px * w / 2, y + uy * L - py * w / 2, C.sepia, 1.8, 0.9);
+    line(x + px * w / 2, y + py * w / 2, x + ux * L + px * w / 2, y + uy * L + py * w / 2, C.sepia, 1.8, 0.9);
+    for (var i = 0; i <= 5; i++) {
+      var t = i / 5;
+      var ax = x + ux * L * t, ay = y + uy * L * t;
+      line(ax - px * w / 2, ay - py * w / 2, ax + px * w / 2, ay + py * w / 2, C.sepia, 1.3, 0.85);
+    }
+  }
+
+  // ---------- the drawings ----------
+
+  function laundress(x, y, s) {
+    poly([[x - 7 * s, y], [x - 1 * s, y], [x - 2 * s, y - 27 * s], [x - 9 * s, y - 26 * s]], C.umber, 0.92);
+    poly([[x + 1 * s, y], [x + 8 * s, y], [x + 7 * s, y - 26 * s], [x - 1 * s, y - 27 * s]], C.umber, 0.92);
+    poly([[x - 10 * s, y - 26 * s], [x + 8 * s, y - 27 * s], [x - 2 * s, y - 45 * s], [x - 15 * s, y - 43 * s]], C.umber, 0.96);
+    head(x - 14 * s, y - 50 * s, 5.4 * s, true, C.terra);
+    poly([[x - 12 * s, y - 44 * s], [x - 7 * s, y - 43 * s], [x - 18 * s, y - 30 * s], [x - 23 * s, y - 32 * s]], C.umber, 0.95);
+    disc(x - 25 * s, y - 29 * s, 1.9 * s, C.skin, 1);
+  }
+
+  function standing(x, y, s, dress, armUp) {
+    poly([[x - 5 * s, y], [x + 5 * s, y], [x + 3 * s, y - 40 * s], [x - 3 * s, y - 40 * s]], dress, 0.94);
+    head(x, y - 46 * s, 5.2 * s, true, C.ink);
+    if (armUp) {
+      poly([[x + 4 * s, y - 36 * s], [x + 7 * s, y - 36 * s], [x + 12 * s, y - 50 * s], [x + 9 * s, y - 51 * s]], dress, 0.94);
+      disc(x + 13 * s, y - 52 * s, 1.7 * s, C.skin, 1);
+    }
+  }
+
+  function walker(x, y, s, dir) {
+    var d = dir || 1;
+    poly([[x - 6 * s, y], [x - 1 * s, y], [x - 2 * s, y - 24 * s], [x - 7 * s, y - 23 * s]], C.umber, 0.92);
+    poly([[x + 1 * s, y], [x + 6 * s, y], [x + 5 * s, y - 23 * s], [x, y - 24 * s]], C.umber, 0.92);
+    poly([[x - 8 * s, y - 24 * s], [x + 8 * s, y - 24 * s], [x + 6 * s, y - 44 * s], [x - 6 * s, y - 44 * s]], C.sepia, 0.95);
+    head(x + d * 1.5 * s, y - 50 * s, 5.2 * s, true, C.ink);
+    poly([[x + 6 * s, y - 42 * s], [x + 9 * s, y - 42 * s], [x + 12 * s, y - 55 * s], [x + 9 * s, y - 56 * s]], C.sepia, 0.95);
+  }
+
+  function seatedOld(x, y, s) {
+    bench(x, y, s);
+    poly([[x - 9 * s, y - 16 * s], [x + 11 * s, y - 20 * s], [x + 10 * s, y - 32 * s], [x - 8 * s, y - 30 * s]], C.sepia, 0.95);
+    disc(x - 10 * s, y - 36 * s, 5 * s, C.skin, 1);
+    poly([[x - 15 * s, y - 39 * s], [x - 5 * s, y - 39 * s], [x - 4 * s, y - 44 * s], [x - 14 * s, y - 43 * s]], C.pale, 0.9); // a hat over the face
+    poly([[x + 8 * s, y - 12 * s], [x + 14 * s, y - 12 * s], [x + 15 * s, y - 2 * s], [x + 9 * s, y - 2 * s]], C.sepia, 0.9);
+  }
+
+  function boy(x, y, s) {
+    poly([[x - 5 * s, y], [x, y], [x - 1 * s, y - 20 * s], [x - 6 * s, y - 19 * s]], C.umber, 0.92);
+    poly([[x + 3 * s, y], [x + 8 * s, y], [x + 6 * s, y - 19 * s], [x + 1 * s, y - 20 * s]], C.umber, 0.92);
+    poly([[x - 6 * s, y - 20 * s], [x + 8 * s, y - 20 * s], [x + 6 * s, y - 35 * s], [x - 4 * s, y - 35 * s]], C.terra, 0.95);
+    head(x + 1 * s, y - 40 * s, 4.6 * s, true, C.ink);
+    poly([[x + 5 * s, y - 34 * s], [x + 7 * s, y - 34 * s], [x + 13 * s, y - 44 * s], [x + 11 * s, y - 45 * s]], C.terra, 0.95);
+    line(x + 13 * s, y - 45 * s, x + 22 * s, y - 50 * s, C.sepia, 1.4, 0.9);  // the stick
+    g.save();
+    g.strokeStyle = C.ink;
+    g.lineWidth = 1.6;
+    g.globalAlpha = 0.9;
+    g.beginPath();
+    g.ellipse(x + 27 * s, y - 44 * s, 7 * s, 6.2 * s, 0, 0, Math.PI * 2);
+    g.stroke();
+    g.restore();
+  }
+
+  function cat(x, y, s, step) {
+    poly([[x - 10 * s, y - 6 * s], [x + 8 * s, y - 7 * s], [x + 9 * s, y - 13 * s], [x - 9 * s, y - 12 * s]], C.ink, 0.94);
+    disc(x + 11 * s, y - 13 * s, 3.4 * s, C.ink, 0.94);
+    poly([[x + 9 * s, y - 16 * s], [x + 11 * s, y - 19 * s], [x + 12 * s, y - 15 * s], [x + 10 * s, y - 14 * s]], C.ink, 0.94);
+    poly([[x + 12 * s, y - 17 * s], [x + 14 * s, y - 19 * s], [x + 15 * s, y - 15 * s], [x + 13 * s, y - 14 * s]], C.ink, 0.94);
+    line(x - 10 * s, y - 10 * s, x - 17 * s, y - (18 + step) * s, C.ink, 1.5, 0.94);   // the tail, up
+    line(x - 6 * s, y - 6 * s, x - 6 * s, y, C.ink, 1.2, 0.9);
+    line(x + (step ? 4 : 3) * s, y - 6 * s, x + (step ? 5 : 3) * s, y - (step ? 1 : 0) * s, C.ink, 1.2, 0.9);
+  }
+
+  function dog(x, y, s) {
+    poly([[x - 12 * s, y - 7 * s], [x + 10 * s, y - 9 * s], [x + 10 * s, y - 2 * s], [x - 12 * s, y]], C.umber, 0.92);
+    disc(x - 14 * s, y - 7 * s, 3.6 * s, C.umber, 0.92);
+    line(x - 17 * s, y - 6 * s, x - 20 * s, y - 6 * s, C.sepia, 1.1, 0.9);
+    line(x + 10 * s, y - 6 * s, x + 16 * s, y - 10 * s, C.umber, 1.4, 0.9);
+  }
+
+  function sparrow(x, y, s) {
+    poly([[x - 5 * s, y - 4 * s], [x + 3 * s, y - 5 * s], [x + 3 * s, y - 1 * s], [x - 5 * s, y]], C.sepia, 0.92);
+    disc(x - 6 * s, y - 5 * s, 2.1 * s, C.ink, 0.94);
+    line(x - 8 * s, y - 5 * s, x - 10 * s, y - 4 * s, C.ink, 1.0, 0.9);
+  }
+
+  // ---------- the ground's own things ----------
+
+  function leaves(cx, cy, s, ang, seed) {
+    var lens = [0.74, 0.94, 1.0, 0.94, 0.74];
+    var pts = [];
+    for (var i = 0; i < 5; i++) {
+      var a = ang + (i - 2) * 0.42;
+      var l = s * lens[i];
+      pts.push([cx + Math.cos(a - 0.16) * l * 0.9, cy + Math.sin(a - 0.16) * l * 0.9]);
+      pts.push([cx + Math.cos(a) * l, cy + Math.sin(a) * l]);
+      pts.push([cx + Math.cos(a + 0.16) * l * 0.9, cy + Math.sin(a + 0.16) * l * 0.9]);
+      pts.push([cx + Math.cos(a + 0.21) * l * 0.55, cy + Math.sin(a + 0.21) * l * 0.55]);
+    }
+    poly(pts, C.em, 0.9);
+    for (var k = 0; k < 5; k++) {
+      var b = ang + (k - 2) * 0.42;
+      var m = s * lens[k];
+      line(cx, cy, cx + Math.cos(b) * m * 0.94, cy + Math.sin(b) * m * 0.94, '#3cb878', 0.9, 0.55);
+    }
+  }
+
+  function dapply(cx, cy, s, ang) {
+    var lens = [0.7, 0.95, 1.0, 0.95, 0.7];
+    var pts = [];
+    for (var i = 0; i < 5; i++) {
+      var a = ang + (i - 2) * 0.5;
+      var l = s * lens[i];
+      pts.push([cx + Math.cos(a) * l, cy + Math.sin(a) * l]);
+      pts.push([cx + Math.cos(a + 0.25) * l * 0.5, cy + Math.sin(a + 0.25) * l * 0.5]);
+    }
+    poly(pts, C.umber, 0.26);
+  }
+
+  // ---------- one panel ----------
+
+  function panel(px, py, pw, ph, hour, label) {
+    g.save();
+    g.beginPath();
+    g.rect(px, py, pw, ph);
+    g.clip();
+    g.translate(px, py);
+
+    // the hour's own light on the paving
+    var ground = hour < 12 ? '#ece4d2' : (hour < 16 ? '#f2e6c8' : '#efdab4');
+    g.fillStyle = ground;
+    g.fillRect(0, 0, pw, ph);
+
+    // paving joints: one faint family, let the shade grid do the other work
+    for (var j = -40; j < pw + 60; j += 46) {
+      line(j, ph, j + 44, 0, C.joint, 1);
+    }
+    for (var j2 = -20; j2 < pw + 60; j2 += 92) {
+      line(j2, ph, j2 + 88, 0, C.joint, 1);
+    }
+
+    // the far wall across the top, with a coping and a doorway
+    poly([[0, 26], [pw, 26], [pw, 108], [0, 108]], '#f6ecd8', 0.95);
+    line(0, 108, pw, 108, C.ink, 1.4, 0.55);
+    line(0, 26, pw, 26, C.ink, 1.2, 0.4);
+    poly([[pw - 118, 52], [pw - 66, 52], [pw - 66, 108], [pw - 118, 108]], '#3b2f23', 0.34);
+    poly([[pw - 124, 48], [pw - 60, 48], [pw - 60, 54], [pw - 124, 54]], C.ink, 0.55);
+    poly([[pw - 124, 108], [pw - 60, 108], [pw - 60, 114], [pw - 124, 114]], C.pale, 0.8);  // the doorway
+    line(pw - 118, 52, pw - 66, 52, C.ink, 1.4, 0.6);
+    // a course line in the wall
+    line(0, 74, pw, 72, C.joint, 1);
+
+    // the shade: the same lattice, stretched and shifted by the hour
+    var k = 1 + 1.25 * Math.pow(Math.abs(hour - 12) / 6, 1.15);
+    var dx = (hour - 12) * 38, dy = (hour - 12) * 21;
+    var sp = 46 * k, wdtA = 2.0 * k, wdtB = 9.5 * k;
+    var dim = Math.cos((hour - 12) / 6 * Math.PI / 2);
+    g.save();
+    g.strokeStyle = '#4a3222';
+    g.lineCap = 'butt';
+    var a1 = 28 * Math.PI / 180, a2 = 72 * Math.PI / 180;
+    for (var f = 0; f < 2; f++) {
+      var ang = f === 0 ? a1 : a2;
+      g.lineWidth = f === 0 ? wdtA : wdtB;
+      g.globalAlpha = f === 0 ? 0.16 : (0.28 + 0.06 * (1 - dim));
+      var ux = Math.cos(ang), uy = Math.sin(ang);
+      var nx = -uy, ny = ux;
+      for (var t = -ph; t < pw + ph; t += sp) {
+        var ox = nx * t + dx, oy = ny * t + dy;
+        g.beginPath();
+        g.moveTo(ox - ux * 900, oy - uy * 900);
+        g.lineTo(ox + ux * 900, oy + uy * 900);
+        g.stroke();
+      }
+    }
+    g.restore();
+
+    // the fig's dapple: the same dark leaf shadows on the paving in every panel
+    var dr = mulberry32(hash32(SEED + '/dapple'));
+    for (var d = 0; d < 7; d++) {
+      dapply(24 + dr() * 140, 108 + dr() * 210, 17 + dr() * 9, dr() * 6.28);
+    }
+    // ---- the stories, fixed to the court ----
+    tub(50, 492, 1.4);
+    laundress(74, 492, 1.36);
+    well(126, 356, 1.3);
+    standing(pw - 98, 134, 1.22, C.sepia, true);   // the two women at the door
+    standing(pw - 72, 136, 1.08, C.umber, false);
+    seatedOld(pw - 62, 478, 1.28);                // the old man on his bench
+    walker(pw - 214, 344, 1.3, -1);              // the ladder man
+    ladder(pw - 206, 342, 1.2, -1.16);
+    dog(206, 528, 1.25);
+    sparrow(164, 536, 1.1);
+
+    // the two that follow the light
+    var boyX = hour < 12 ? 186 : (hour < 16 ? 236 : 286);
+    var boyY = hour < 12 ? 352 : (hour < 16 ? 392 : 430);
+    var catX = hour < 12 ? 254 : (hour < 16 ? 176 : 118);
+    var catY = hour < 12 ? 452 : (hour < 16 ? 366 : 286);
+    boy(boyX, boyY, 1.26);
+    cat(catX, catY, 1.25, (hour > 12 && hour < 17) ? 1 : 0);
+
+    // the fig at the corner, overhanging the wall
+    line(26, 590, 30, 108, C.sepia, 3.4, 0.85);   // the trunk
+    line(30, 190, 62, 150, C.sepia, 2.2, 0.8);
+    line(30, 230, 8, 196, C.sepia, 2.0, 0.8);
+    leaves(50, 116, 30, 2.3, 0);
+    leaves(14, 88, 27, 3.6, 0);
+    leaves(84, 84, 26, 1.5, 0);
+    leaves(66, 148, 22, 1.1, 0);
+    leaves(104, 116, 20, 0.7, 0);
+    leaves(34, 62, 21, 4.2, 0);
+    disc(64, 130, 4.6, C.terra, 0.92);          // two figs
+    disc(38, 92, 3.8, C.terra, 0.92);
+
+    // the iron lattice, in front of everything, thin
+    g.save();
+    g.globalAlpha = 0.24;
+    g.strokeStyle = C.ink;
+    g.lineWidth = 0.8;
+    for (var ff = 0; ff < 2; ff++) {
+      var aa = ff === 0 ? a1 : a2;
+      var ux2 = Math.cos(aa), uy2 = Math.sin(aa);
+      var nx2 = -uy2, ny2 = ux2;
+      for (var tt = -ph; tt < pw + ph; tt += 46) {
+        g.beginPath();
+        g.moveTo(nx2 * tt - ux2 * 900, ny2 * tt - uy2 * 900);
+        g.lineTo(nx2 * tt + ux2 * 900, ny2 * tt + uy2 * 900);
+        g.stroke();
+      }
+    }
+    g.restore();
+
+    // the near balustrade, in front of the court
+    poly([[0, ph - 52], [pw, ph - 52], [pw, ph - 46], [0, ph - 46]], C.ink, 0.85);
+    for (var b = 6; b < pw; b += 26) {
+      line(b, ph - 46, b, ph, C.ink, 1.6, 0.75);
+    }
+    poly([[0, ph - 3], [pw, ph - 3], [pw, ph], [0, ph]], C.ink, 0.85);
+
+    g.restore();
+
+    // captions under each panel
+    g.save();
+    g.fillStyle = '#3b2f23';
+    g.font = '15px Georgia, "Times New Roman", serif';
+    g.textAlign = 'center';
+    g.fillText(label, px + pw / 2, py + ph + 26);
+    g.font = '12px Georgia, "Times New Roman", serif';
+    g.fillStyle = 'rgba(59,47,35,0.72)';
+    g.fillText(hour < 12 ? 'the shade lies long to the west' : (hour < 16 ? 'the shade pulls under the bars' : 'the shade lies long to the east'), px + pw / 2, py + ph + 44);
+    g.restore();
+  }
+
+  // ---------- the sheet ----------
+
+  g.fillStyle = '#e6dbc6';
+  g.fillRect(0, 0, W, H);
+
+  g.save();
+  g.fillStyle = '#3b2f23';
+  g.font = '23px Georgia, "Times New Roman", serif';
+  g.fillText('Three hours in the same court', 24, 54);
+  g.font = '13px Georgia, "Times New Roman", serif';
+  g.fillStyle = 'rgba(59,47,35,0.75)';
+  g.fillText('the lattice\u2019s shadow is the clock; the boy and the cat keep to the light', 24, 76);
+  g.textAlign = 'right';
+  g.fillText('seed  ' + SEED, W - 24, 54);
+  g.fillText('drawn by code, no other hand', W - 24, 74);
+  g.restore();
+
+  var pw = 418, ph = 590, top = 108, gap = 33;
+  var xs = [24, 24 + pw + gap, 24 + 2 * (pw + gap)];
+  panel(xs[0], top, pw, ph, 9, 'nine');
+  panel(xs[1], top, pw, ph, 13, 'one');
+  panel(xs[2], top, pw, ph, 17, 'five');
+
+  g.save();
+  g.strokeStyle = 'rgba(59,47,35,0.35)';
+  g.lineWidth = 1;
+  for (var p = 0; p < 3; p++) {
+    g.strokeRect(xs[p] + 0.5, top + 0.5, pw - 1, ph - 1);
+  }
+  g.restore();
+})();
+</script>
+</body>
+</html>
