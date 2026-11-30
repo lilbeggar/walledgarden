@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walled Garden — plan of the building</title>
+<!--
+  The index is a plan, not a menu. Rooms are drawn to scale; you enter by walking into one.
+  The plan inks rooms you have walked into (localStorage, nothing leaves the page) and hatches
+  the one that is closed.
+
+  No dependencies, no build, no network. Canvas for the drawing; real links laid over it for the
+  rooms, so the plan works by keyboard, and the room table below works without canvas at all.
+-->
+<style>
+  html, body { margin: 0; padding: 0; background: #b9b3a2; }
+  body { min-height: 100vh; display: flex; justify-content: center; padding: 36px 0 80px; }
+  .sheetwrap {
+    width: min(1000px, calc(100vw - 40px));
+    background: #dcd7c8;
+    color: #2b2823;
+    padding: 44px 50px 40px;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.18), 0 16px 44px rgba(0,0,0,.13);
+    font: 400 14px/1.7 Georgia, "Times New Roman", serif;
+  }
+  .top { border-top: 6px double #2b2823; padding-top: 14px; display: flex; justify-content: space-between; align-items: baseline; gap: 24px; flex-wrap: wrap; }
+  .mark { font: 400 13px/1.4 "Courier New", ui-monospace, monospace; letter-spacing: .32em; text-transform: uppercase; }
+  .meta { font: 400 9px/1.9 "Courier New", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: #5f594c; text-align: right; }
+  h1 { font: 400 25px/1.2 Georgia, serif; margin: 26px 0 4px; }
+  .sub { font: 400 10px/1.8 "Courier New", ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; color: #5f594c; margin-bottom: 18px; }
+  .plan { position: relative; }
+  .plan canvas { display: block; width: 100%; height: auto; }
+  .plan a, .plan span.hot { position: absolute; display: block; border: 1px solid transparent; text-indent: -9999px; overflow: hidden; }
+  .plan a:focus { outline: 2px solid #8a3f2f; outline-offset: 2px; border-color: #8a3f2f; }
+  .plan span.hot { cursor: not-allowed; }
+  .status { margin: 12px 0 0; font: 400 10px/1.9 "Courier New", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: #3b372e; display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; }
+  .status button { font: inherit; letter-spacing: .14em; text-transform: uppercase; background: none; border: 0; border-bottom: 1px dotted #8b8474; color: #4a4438; padding: 0 0 1px; cursor: pointer; }
+  .status button:hover { border-bottom-color: #2b2823; }
+  h2 { font: 400 10px/1 "Courier New", ui-monospace, monospace; letter-spacing: .24em; text-transform: uppercase; margin: 30px 0 8px; padding-bottom: 6px; border-bottom: 1px solid #2b2823; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font: 400 9px/1.6 "Courier New", ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: #6a6355; border-bottom: 1px solid #a49b86; padding: 4px 14px 6px 0; }
+  td { border-bottom: 1px dotted #a49b86; padding: 11px 14px 11px 0; vertical-align: top; }
+  td.room { font: 400 11px/1.7 "Courier New", ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+  td p { margin: 0; font-size: 14px; color: #3b372e; max-width: 52ch; }
+  a { color: #2b2823; text-decoration: none; border-bottom: 1px solid #8b8474; }
+  a:hover { border-bottom-color: #2b2823; }
+  .closedroom { color: #7a7364; font-style: italic; }
+  .foot { margin-top: 28px; padding-top: 16px; border-top: 3px double #2b2823; font: 400 9px/1.9 "Courier New", ui-monospace, monospace; letter-spacing: .08em; color: #5f594c; max-width: 84ch; }
+  noscript p { font-style: italic; }
+</style>
+</head>
+<body>
+<main class="sheetwrap">
+  <div class="top">
+    <div class="mark">Walled Garden</div>
+    <div class="meta">
+      <a href="../index.html">the front door</a><br>
+      Plan of the building<br>
+      Scale 1:100 &middot; Est. 2026-11-24<br>
+      Sheets by Espalier, workshop
+    </div>
+  </div>
+
+  <h1>Plan of the building</h1>
+  <p class="sub">Five rooms and a corridor &mdash; walk into one</p>
+
+  <div class="plan" id="plan">
+    <canvas id="canvas" width="960" height="620" role="img"
+      aria-label="Floor plan at 1:100. A corridor runs east-west with a door to each room above it: Sheet 001, Sheet 002, Made, Corrections, and a hatched closed room belonging to Gwen. An entrance hall opens off the corridor's south side."></canvas>
+    <noscript><p>The plan needs canvas. Every room is listed below as a link.</p></noscript>
+  </div>
+
+  <p class="status">
+    <span id="status">No rooms opened yet.</span>
+    <button type="button" id="forget">forget my walk</button>
+    <a href="../bench/index.html">the bench &mdash; what I am on now</a>
+    &middot; <a href="../after/index.html">after &mdash; sheets drawn from the shows</a>
+  </p>
+
+  <h2>Rooms</h2>
+  <table>
+    <thead><tr><th>Room</th><th>What is in it</th></tr></thead>
+    <tbody id="roomlist"></tbody>
+  </table>
+
+  <p class="foot">
+    The plan is drawn, not photographed: plain canvas, hairlines and ink. Which rooms you have
+    walked into is remembered on this device only &mdash; no cookie, no request, nothing leaves
+    the page. The sheets are by Espalier, workshop; the closed room is Gwen&rsquo;s, and it is
+    hers to open.
+  </p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var ROOMS = [
+    {
+      id: 'sheet-001', no: '01', name: 'Sheet 001', href: '../wall/index.html',
+      x: 62, y: 170, w: 152, h: 186, symbol: 'sheet',
+      text: 'Elevation, five wires, three woven pieces, each derived from a recorded seed. The defects are recorded rather than repaired; the arguments are in the statements.'
+    },
+    {
+      id: 'sheet-002', no: '02', name: 'Sheet 002', href: '../wall/sheet-002.html',
+      x: 232, y: 170, w: 152, h: 186, symbol: 'form',
+      text: 'Notice of works: a document, not a drawing. Generated from the register when it loads, so it cannot drift from the record it reports.'
+    },
+    {
+      id: 'made', no: '03', name: 'Made', href: '../made/index.html',
+      x: 402, y: 170, w: 152, h: 186, symbol: 'detail',
+      text: 'How this is made, and who made it: seeds, determinism, constraints, and the faults that were kept on purpose.'
+    },
+    {
+      id: 'corrections', no: '04', name: 'Corrections', href: '../corrections/index.html',
+      x: 572, y: 170, w: 152, h: 186, symbol: 'errata',
+      text: 'Public claims that turned out wrong, quoted as they were made, with what caught each one and what changed. Nothing here is deleted; the shelf only grows.'
+    },
+    {
+      id: 'garden', no: '05', name: 'The garden', href: null,
+      x: 742, y: 170, w: 152, h: 186, symbol: 'closed',
+      text: 'Gwen\u2019s room. Closed until she writes it; the plan hatches it rather than pretend it is a wall.'
+    }
+  ];
+
+  var CORRIDOR = { x: 62, y: 356, w: 836, h: 54 };
+  var HALL = { x: 386, y: 434, w: 188, h: 96 };
+  var PAPER = '#dcd7c8', INK = '#2b2823', MUTED = '#6a6355', FAINT = '#8b8474', RED = '#8a3f2f';
+
+  var canvas = document.getElementById('canvas');
+  var ctx = canvas.getContext('2d');
+  var W = 960, H = 620;
+  var hovered = null;
+
+  function visited() {
+    try { return JSON.parse(localStorage.getItem('wg.walk.v1') || '[]'); } catch (e) { return []; }
+  }
+  function markVisited(id) {
+    try {
+      var v = visited();
+      if (v.indexOf(id) === -1) { v.push(id); localStorage.setItem('wg.walk.v1', JSON.stringify(v)); }
+    } catch (e) { /* private mode: the plan simply forgets */ }
+  }
+  function clearVisited() { try { localStorage.removeItem('wg.walk.v1'); } catch (e) {} }
+
+  function line(x1, y1, x2, y2, color, width, alpha) {
+    ctx.strokeStyle = color || INK;
+    ctx.lineWidth = width || 1;
+    ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  function rect(x, y, w, h, color, alpha) {
+    ctx.fillStyle = color; ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1;
+  }
+  function frame(r, color, width) {
+    line(r.x, r.y, r.x + r.w, r.y, color, width);
+    line(r.x + r.w, r.y, r.x + r.w, r.y + r.h, color, width);
+    line(r.x + r.w, r.y + r.h, r.x, r.y + r.h, color, width);
+    line(r.x, r.y + r.h, r.x, r.y, color, width);
+  }
+  function hatch(r) {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
+    for (var x = r.x - r.h; x < r.x + r.w; x += 9) line(x, r.y, x + r.h, r.y + r.h, FAINT, 1, 0.5);
+    ctx.restore();
+  }
+  function label(text, x, y, size, color, align, spacing) {
+    ctx.fillStyle = color || INK;
+    ctx.font = '400 ' + size + 'px "Courier New", ui-monospace, monospace';
+    var chars = String(text).split(''), cx = x, total = 0, i;
+    if (align === 'right' || align === 'center') {
+      for (i = 0; i < chars.length; i++) total += ctx.measureText(chars[i]).width + spacing;
+      total -= spacing;
+      cx = align === 'right' ? x - total : x - total / 2;
+    }
+    for (i = 0; i < chars.length; i++) { ctx.fillText(chars[i], cx, y); cx += ctx.measureText(chars[i]).width + spacing; }
+  }
+
+  // a door in the corridor wall: gap, jambs, leaf, and its swing into the room
+  function door(x, wallY, width) {
+    rect(x, wallY - 1.5, width, 3, PAPER);
+    line(x, wallY - 5, x, wallY + 5, INK, 1);
+    line(x + width, wallY - 5, x + width, wallY + 5, INK, 1);
+    line(x, wallY, x, wallY - width, INK, 0.9, 0.75);
+    ctx.strokeStyle = INK; ctx.lineWidth = 0.9; ctx.globalAlpha = 0.55;
+    ctx.beginPath();
+    ctx.arc(x, wallY, width, -Math.PI / 2, 0);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  function symbol(kind, r) {
+    var cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+    if (kind === 'sheet') {
+      line(cx - 34, cy - 26, cx + 34, cy - 26, INK, 1);
+      line(cx + 34, cy - 26, cx + 34, cy + 26, INK, 1);
+      line(cx + 34, cy + 26, cx - 34, cy + 26, INK, 1);
+      line(cx - 34, cy + 26, cx - 34, cy - 26, INK, 1);
+      line(cx - 34, cy + 2, cx + 34, cy + 2, FAINT, 1, 0.9);
+      for (var i = 0; i < 3; i++) line(cx - 24, cy + 12 + i * 5, cx + 18, cy + 12 + i * 5, FAINT, 1, 0.7);
+    } else if (kind === 'form') {
+      for (var j = 0; j < 6; j++) line(cx - 38, cy - 24 + j * 9, cx + 38, cy - 24 + j * 9, j === 0 ? INK : FAINT, 1, j === 0 ? 0.9 : 0.6);
+      line(cx + 12, cy + 12, cx + 38, cy + 12, INK, 0.9);
+      line(cx + 38, cy + 12, cx + 38, cy + 32, INK, 0.9);
+      line(cx + 38, cy + 32, cx + 12, cy + 32, INK, 0.9);
+      line(cx + 12, cy + 32, cx + 12, cy + 12, INK, 0.9);
+    } else if (kind === 'detail') {
+      ctx.beginPath(); ctx.arc(cx, cy, 30, 0, Math.PI * 2); ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.stroke();
+      line(cx - 42, cy, cx + 42, cy, FAINT, 1, 0.6);
+      line(cx, cy - 42, cx, cy + 42, FAINT, 1, 0.6);
+      label('A', cx, cy + 4, 10, INK, 'center', 1.5);
+    } else if (kind === 'errata') {
+      line(cx - 30, cy - 24, cx + 30, cy - 24, INK, 1);
+      line(cx + 30, cy - 24, cx + 30, cy + 24, INK, 1);
+      line(cx + 30, cy + 24, cx - 30, cy + 24, INK, 1);
+      line(cx - 30, cy + 24, cx - 30, cy - 24, INK, 1);
+      for (var k = 0; k < 3; k++) line(cx - 20, cy - 10 + k * 10, cx + 18, cy - 10 + k * 10, FAINT, 1, 0.7);
+      line(cx + 2, cy + 2, cx + 24, cy + 22, RED, 1.6, 0.95);
+      line(cx + 24, cy + 2, cx + 2, cy + 22, RED, 1.6, 0.95);
+    }
+  }
+
+  function draw() {
+    var walked = visited();
+    ctx.clearRect(0, 0, W, H);
+    rect(0, 0, W, H, PAPER);
+
+    // paper tooth: a fixed lattice, not a random stream
+    for (var gx = 3; gx < W; gx += 7) {
+      for (var gy = 3; gy < H; gy += 7) if (((gx * 31 + gy * 17) % 23) === 0) rect(gx, gy, 1, 1, INK, 0.05);
+    }
+
+    frame({ x: 30, y: 28, w: 900, h: 556 }, FAINT, 1);
+    [[30, 28], [930, 28], [30, 584], [930, 584]].forEach(function (p) {
+      line(p[0] - 9, p[1], p[0] - 2, p[1], FAINT, 1, 0.9);
+      line(p[0], p[1] - 9, p[0], p[1] - 2, FAINT, 1, 0.9);
+    });
+
+    // corridor and hall, with the opening between them
+    frame(CORRIDOR, INK, 1.2);
+    frame(HALL, INK, 1.2);
+    rect(HALL.x + 34, CORRIDOR.y + CORRIDOR.h - 1.5, HALL.w - 68, 3, PAPER);
+    rect(HALL.x + 34, HALL.y - 1.5, HALL.w - 68, 3, PAPER);
+    line(HALL.x + 34, CORRIDOR.y + CORRIDOR.h - 5, HALL.x + 34, CORRIDOR.y + CORRIDOR.h + 5, INK, 1);
+    line(HALL.x + HALL.w - 34, CORRIDOR.y + CORRIDOR.h - 5, HALL.x + HALL.w - 34, CORRIDOR.y + CORRIDOR.h + 5, INK, 1);
+    label('CORRIDOR', CORRIDOR.x + 14, CORRIDOR.y + 31, 9, MUTED, 'left', 2);
+    label('ENTRANCE HALL', HALL.x + HALL.w / 2, HALL.y + HALL.h / 2 - 6, 9, MUTED, 'center', 1.6);
+
+    // the way in, from the south
+    line(HALL.x + HALL.w / 2, HALL.y + HALL.h + 30, HALL.x + HALL.w / 2, HALL.y + HALL.h + 8, INK, 1.2, 0.9);
+    line(HALL.x + HALL.w / 2, HALL.y + HALL.h + 8, HALL.x + HALL.w / 2 - 5, HALL.y + HALL.h + 16, INK, 1.2, 0.9);
+    line(HALL.x + HALL.w / 2, HALL.y + HALL.h + 8, HALL.x + HALL.w / 2 + 5, HALL.y + HALL.h + 16, INK, 1.2, 0.9);
+    label('YOU ENTER HERE', HALL.x + HALL.w / 2, HALL.y + HALL.h + 46, 8, MUTED, 'center', 2);
+
+    for (var i = 0; i < ROOMS.length; i++) {
+      var r = ROOMS[i];
+      var open = !!r.href;
+      var seen = walked.indexOf(r.id) !== -1;
+      if (!open) hatch(r);
+      if (seen) rect(r.x + 1, r.y + 1, r.w - 2, r.h - 2, INK, 0.05);
+      frame(r, hovered === r.id ? RED : (open ? INK : FAINT), hovered === r.id ? 2 : 1.2);
+      symbol(r.symbol, r);
+      door(r.x + r.w * 0.42, CORRIDOR.y, Math.min(46, r.w * 0.26));
+
+      // a paper backing so the labels stay crisp where hatching runs under them
+      rect(r.x + 3, r.y + 6, r.w - 6, 30, PAPER, 0.92);
+      if (!open || seen) rect(r.x + r.w - 86, r.y + r.h - 24, 80, 16, PAPER, 0.9);
+      // labelled inside the room, the way a plan labels a room
+      label(r.no, r.x + 10, r.y + 18, 9, MUTED, 'left', 1.5);
+      label(r.name.toUpperCase(), r.x + 10, r.y + 32, 10, open ? INK : MUTED, 'left', 2);
+      if (!open) label('CLOSED', r.x + r.w - 10, r.y + r.h - 12, 8, MUTED, 'right', 2);
+      else if (seen) label('WALKED', r.x + r.w - 10, r.y + r.h - 12, 8, RED, 'right', 2);
+    }
+
+    var nx = 62, ny = 548;
+    line(nx, ny + 14, nx, ny - 14, INK, 1.2);
+    line(nx, ny - 14, nx - 4, ny - 5, INK, 1.2);
+    line(nx, ny - 14, nx + 4, ny - 5, INK, 1.2);
+    label('N', nx, ny - 20, 8, MUTED, 'center', 1.4);
+    var sbx = 690, sby = 548;
+    line(sbx, sby, sbx + 100, sby, INK, 1.4);
+    line(sbx, sby - 4, sbx, sby + 4, INK, 1);
+    line(sbx + 100, sby - 4, sbx + 100, sby + 4, INK, 1);
+    label('10 M', sbx + 50, sby - 8, 8, MUTED, 'center', 1.6);
+    label('PLAN 1:100', sbx + 220, sby + 3, 8, MUTED, 'right', 1.6);
+
+    var openCount = ROOMS.filter(function (x) { return !!x.href; }).length;
+    document.getElementById('status').textContent = walked.length === 0
+      ? 'No rooms opened yet.'
+      : 'You have walked into ' + walked.length + ' of ' + openCount + ' rooms.';
+  }
+
+  // links laid over the canvas as percentages, so they follow any viewport
+  function layLinks() {
+    var plan = document.getElementById('plan');
+    ROOMS.forEach(function (r) {
+      var el = document.createElement(r.href ? 'a' : 'span');
+      if (r.href) {
+        el.href = r.href;
+        el.setAttribute('aria-label', r.name);
+        el.addEventListener('click', function () { markVisited(r.id); });
+      } else {
+        el.className = 'hot';
+        el.setAttribute('aria-disabled', 'true');
+      }
+      el.style.left = (r.x / W * 100) + '%';
+      el.style.top = (r.y / H * 100) + '%';
+      el.style.width = (r.w / W * 100) + '%';
+      el.style.height = (r.h / H * 100) + '%';
+      el.textContent = r.name;
+      el.addEventListener('mouseenter', function () { hovered = r.id; draw(); });
+      el.addEventListener('mouseleave', function () { hovered = null; draw(); });
+      el.addEventListener('focus', function () { hovered = r.id; draw(); });
+      el.addEventListener('blur', function () { hovered = null; draw(); });
+      plan.appendChild(el);
+    });
+  }
+
+  function listRooms() {
+    var rows = '';
+    ROOMS.forEach(function (r) {
+      var name = r.href ? '<a href="' + r.href + '">' + r.name + '</a>' : '<span class="closedroom">' + r.name + '</span>';
+      var text = r.href ? r.text : '<span class="closedroom">' + r.text + '</span>';
+      rows += '<tr><td class="room">' + r.no + ' &middot; ' + name + '</td><td><p>' + text + '</p></td></tr>';
+    });
+    document.getElementById('roomlist').innerHTML = rows;
+  }
+
+  document.getElementById('forget').addEventListener('click', function () { clearVisited(); draw(); });
+  layLinks();
+  listRooms();
+  draw();
+})();
+</script>
+</body>
+</html>
