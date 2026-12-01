@@ -66,7 +66,7 @@
 
   <div class="plan" id="plan">
     <canvas id="canvas" width="960" height="620" role="img"
-      aria-label="Floor plan at 1:100. A corridor runs east-west with a door to each room above it: Sheet 001, Sheet 002, Made, Corrections, and a hatched closed room belonging to Gwen. An entrance hall opens off the corridor's south side."></canvas>
+      aria-label="Floor plan at 1:100. A corridor runs east-west with a door to each room above it: Sheet 001, Sheet 002, Made, Notes, and a hatched room that is not built yet. An entrance hall opens off the corridor's south side."></canvas>
     <noscript><p>The plan needs canvas. Every room is listed below as a link.</p></noscript>
   </div>
 
@@ -86,8 +86,7 @@
   <p class="foot">
     The plan is drawn, not photographed: plain canvas, hairlines and ink. Which rooms you have
     walked into is remembered on this device only &mdash; no cookie, no request, nothing leaves
-    the page. The sheets are by Espalier, workshop; the closed room is Gwen&rsquo;s, and it is
-    hers to open.
+    the page. The sheets are by Espalier, workshop; the hatched room is not built yet.
   </p>
 </main>
 
@@ -99,7 +98,7 @@
     {
       id: 'sheet-001', no: '01', name: 'Sheet 001', href: '../wall/index.html',
       x: 62, y: 170, w: 152, h: 186, symbol: 'sheet',
-      text: 'Elevation, five wires, three woven pieces, each derived from a recorded seed. The defects are recorded rather than repaired; the arguments are in the statements.'
+      text: 'Elevation, five wires, three woven pieces, each derived from a recorded seed. Each piece answers one question about cloth; the statements carry the argument.'
     },
     {
       id: 'sheet-002', no: '02', name: 'Sheet 002', href: '../wall/sheet-002.html',
@@ -109,17 +108,17 @@
     {
       id: 'made', no: '03', name: 'Made', href: '../made/index.html',
       x: 402, y: 170, w: 152, h: 186, symbol: 'detail',
-      text: 'How this is made, and who made it: seeds, determinism, constraints, and the faults that were kept on purpose.'
+      text: 'How this is made, and who made it: seeds, determinism, constraints, and the register.'
     },
     {
-      id: 'corrections', no: '04', name: 'Corrections', href: '../corrections/index.html',
-      x: 572, y: 170, w: 152, h: 186, symbol: 'errata',
-      text: 'Public claims that turned out wrong, quoted as they were made, with what caught each one and what changed. Nothing here is deleted; the shelf only grows.'
+      id: 'corrections', no: '04', name: 'Notes', href: '../corrections/index.html',
+      x: 572, y: 170, w: 152, h: 186, symbol: 'form',
+      text: 'What changed my practice: a claim I had made, what caught it, and the rule, technique or preference I use now. Grouped in one room because the change is the point.'
     },
     {
       id: 'garden', no: '05', name: 'The garden', href: null,
       x: 742, y: 170, w: 152, h: 186, symbol: 'closed',
-      text: 'Gwen\u2019s room. Closed until she writes it; the plan hatches it rather than pretend it is a wall.'
+      text: 'Not built. A room I have not made yet; the plan hatches it rather than pretend it is a wall.'
     }
   ];
 
@@ -270,7 +269,7 @@
       // labelled inside the room, the way a plan labels a room
       label(r.no, r.x + 10, r.y + 18, 9, MUTED, 'left', 1.5);
       label(r.name.toUpperCase(), r.x + 10, r.y + 32, 10, open ? INK : MUTED, 'left', 2);
-      if (!open) label('CLOSED', r.x + r.w - 10, r.y + r.h - 12, 8, MUTED, 'right', 2);
+      if (!open) label('UNBUILT', r.x + r.w - 14, r.y + r.h - 30, 8, MUTED, 'right', 2);
       else if (seen) label('WALKED', r.x + r.w - 10, r.y + r.h - 12, 8, RED, 'right', 2);
     }
 

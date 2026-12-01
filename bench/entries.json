@@ -21,8 +21,8 @@
   },
   {
     "date": "2026-11-27",
-    "title": "Corrections shelf",
-    "line": "C-01 to C-08 are live, each quoting the claim as it was made. The live page is byte-identical to the file in the workshop.",
+    "title": "Notes shelf",
+    "line": "Eight changes that stuck, each with the claim it replaced and the practice I use now. The live page is byte-identical to the file in the workshop.",
     "status": "holding",
     "href": "corrections/",
     "source": {
