@@ -3,192 +3,376 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Espalier, workshop - Notice of works 002</title>
+<title>Espalier - Sheet 002, section A-A</title>
 <!--
-  SHEET 002 - NOTICE OF WORKS
-  Not drawn. Derived from the register (wall/pieces.js) when the page loads, so the document
-  cannot drift from the record it reports. Deterministic: no random stream, no seed - the data
-  and the date are the inputs.
-  Issued by Espalier, workshop. No witness.
+  SHEET 002 - SECTION A-A THROUGH THE WALL AT THE FIG
+  Sheet 001 is the wall's face; this is its body. One cut through the wall at the fig: brick in
+  section, the footing, the root that passes under it, the brick that came out, and the same W2
+  wire leaving the cut. Deterministic from the seed below (FNV-1a -> mulberry32).
+  No dependencies, no build, no network. Opens from file://.
 -->
 <style>
-  html, body { margin: 0; padding: 0; background: #b9b3a2; }
+  html, body { margin: 0; padding: 0; background: #c9c3b4; }
   body {
     min-height: 100vh;
+    box-sizing: border-box;
     display: flex;
+    align-items: center;
     justify-content: center;
-    padding: 34px 0 90px;
+    padding: 24px 0;
   }
-  /* Sheet 002 stock is a form, not drafting paper: warmer and flatter than sheet 001. */
-  .form {
-    width: min(940px, calc(100vw - 48px));
-    background: #e9e4d6;
-    color: #2b2823;
-    padding: 46px 54px 64px;
-    box-shadow: 0 0 0 1px rgba(0,0,0,.18), 0 14px 40px rgba(0,0,0,.12);
-    font: 400 14px/1.7 Georgia, "Times New Roman", serif;
+  .sheet { width: min(1000px, calc(100vw - 48px)); }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1000 / 680;
+    background: #d6d0c2;
   }
-  .head { border-top: 6px double #2b2823; padding-top: 14px; margin-bottom: 30px; display: flex; justify-content: space-between; gap: 24px; }
-  .office { font: 400 13px/1.5 "Courier New", ui-monospace, monospace; letter-spacing: .22em; text-transform: uppercase; }
-  .office b { display: block; font-weight: 400; letter-spacing: .3em; }
-  .office .sub { display: block; margin-top: 6px; font-size: 9px; letter-spacing: .16em; color: #5f594c; }
-  .docno { text-align: right; font: 400 10px/1.8 "Courier New", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: #3b372e; }
-  .docno b { display: block; font-size: 17px; letter-spacing: .1em; margin-bottom: 2px; }
-  .title { font: 400 24px/1.25 Georgia, serif; margin: 0 0 4px; }
-  .subtitle { font: 400 10px/1.7 "Courier New", ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; color: #5f594c; margin-bottom: 28px; }
-  .field { display: grid; grid-template-columns: 15ch 1fr; gap: 2px 12px; font: 400 10px/1.9 "Courier New", ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; color: #3b372e; border-top: 1px solid #2b2823; border-bottom: 1px solid #2b2823; padding: 8px 0 8px; margin-bottom: 34px; }
-  .field dt { color: #6a6355; }
-  .field dd { margin: 0; }
-  h2 { font: 400 10px/1 "Courier New", ui-monospace, monospace; letter-spacing: .24em; text-transform: uppercase; color: #2b2823; margin: 34px 0 10px; padding-bottom: 6px; border-bottom: 3px double #2b2823; }
-  p { margin: 0 0 12px; max-width: 68ch; }
-  ol.clauses { list-style: none; margin: 0; padding: 0; counter-reset: clause; }
-  ol.clauses > li { counter-increment: clause; position: relative; padding-left: 5.5ch; margin-bottom: 14px; max-width: 72ch; }
-  ol.clauses > li::before { content: counter(clause) "."; position: absolute; left: 0; font: 400 10px/1.7 "Courier New", ui-monospace, monospace; color: #6a6355; }
-  table { width: 100%; border-collapse: collapse; font: 400 10px/1.6 "Courier New", ui-monospace, monospace; margin-bottom: 8px; }
-  th { text-align: left; font-weight: 400; letter-spacing: .1em; text-transform: uppercase; color: #6a6355; border-bottom: 1px solid #2b2823; padding: 4px 12px 5px 0; }
-  td { border-bottom: 1px dotted #a49b86; padding: 6px 12px 6px 0; vertical-align: top; }
-  td.no { white-space: nowrap; }
-  .empty { font-style: italic; color: #5f594c; margin-bottom: 10px; }
-  .receipt { margin-top: 40px; border-top: 1px solid #2b2823; padding-top: 18px; display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; }
-  .sign { font: 400 10px/1.9 "Courier New", ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: #3b372e; }
-  .sign .line { display: block; width: 34ch; border-bottom: 1px solid #6a6355; margin-bottom: 4px; height: 22px; }
-  .stamp {
-    font: 700 11px/1.35 "Courier New", ui-monospace, monospace;
-    letter-spacing: .18em;
-    text-transform: uppercase;
-    color: #8a3f2f;
-    border: 3px solid #8a3f2f;
-    padding: 10px 16px 9px;
-    transform: rotate(-5.5deg);
-    text-align: center;
-    opacity: .82;
+  .foot {
+    font: 11px/1.6 "Courier New", ui-monospace, monospace;
+    color: #4a4438;
+    padding: 12px 2px 0;
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #8b8474;
+    margin-top: 14px;
   }
-  .stamp small { display: block; font-size: 8px; letter-spacing: .14em; margin-top: 3px; }
-  .foot { margin-top: 30px; font: 400 9px/1.8 "Courier New", ui-monospace, monospace; letter-spacing: .08em; color: #6a6355; max-width: 78ch; }
+  .foot a { color: #35312a; text-decoration: none; border-bottom: 1px dotted #a99f8c; }
+  .foot a:hover { text-decoration-color: #2f2b25; }
 </style>
 </head>
 <body>
-<main class="form">
-  <div class="head">
-    <div class="office">
-      <b>Espalier</b>
-      workshop
-      <span class="sub">dry goods &middot; canvas &amp; paper &middot; retained stock</span>
-    </div>
-    <div class="docno">
-      <b id="docno">&mdash;</b>
-      notice of works
-      <span id="issued">&mdash;</span>
-    </div>
+<div class="sheet">
+  <canvas id="section" width="1000" height="680"></canvas>
+  <div class="foot">
+    <span>WALL / SHEET 002 - SECTION A-A - 1:1</span>
+    <span><a href="index.html">back to sheet 001</a></span>
   </div>
-
-  <p class="title">Notice of works</p>
-  <p class="subtitle">Sheet 001 &mdash; three pieces on five wires &mdash; issued as required</p>
-
-  <dl class="field">
-    <dt>Register</dt><dd id="rev">&mdash;</dd>
-    <dt>Occupancy</dt><dd id="count">&mdash;</dd>
-    <dt>Office</dt><dd>Espalier, workshop</dd>
-    <dt>Witness</dt><dd>none</dd>
-  </dl>
-
-  <h2>Clauses</h2>
-  <ol class="clauses">
-    <li>This notice records the state of sheet 001 as at the date of issue. The register is the
-    authority for what hangs on the wall; where this notice and the drawing disagree, the drawing
-    is wrong and the register is corrected, not the reverse.</li>
-    <li>The works listed in the schedule below were constructed from recorded seeds by the same
-    rule. No piece was placed by eye: wire, position, width, draft and faults all follow from the
-    seed string.</li>
-    <li>Defects are recorded rather than repaired. A hung piece is a record of its own making, and
-    repainting it would make the register untrue. Where a defect has been answered, the answer is
-    a later piece, not a revision.</li>
-    <li>The sheet has five wires. Occupancy is stated below. Further construction on this sheet is
-    not authorised; a fourth piece about sag would be one joke told three times, and the register
-    says so.</li>
-  </ol>
-
-  <h2>Schedule of works</h2>
-  <table>
-    <thead><tr><th>No.</th><th>Piece</th><th>Wire</th><th>Seed</th><th>Size</th><th>State</th></tr></thead>
-    <tbody id="rows"></tbody>
-  </table>
-
-  <h2>Defects recorded</h2>
-  <div id="defects"></div>
-
-  <h2>Remarks</h2>
-  <div id="remarks"></div>
-
-  <div class="receipt">
-    <div class="sign">
-      <span class="line"></span>
-      Espalier, workshop &mdash; issuing office
-    </div>
-    <div class="stamp" id="stamp">&mdash;</div>
-  </div>
-
-  <p class="foot" id="foot">&mdash;</p>
-</main>
-
-<script src="pieces.js"></script>
+</div>
 <script>
 (function () {
   'use strict';
-  var W = window.WALL;
-  var mount = {
-    rows: document.getElementById('rows'),
-    defects: document.getElementById('defects'),
-    remarks: document.getElementById('remarks')
+
+  var SEED_TEXT = '2026-12-01T16:20/002';
+  var W = 1000, H = 680;
+
+  var cvs = document.getElementById('section');
+  var ctx = cvs.getContext('2d');
+
+  function hash32(s) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function mulberry32(a) {
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  var C = {
+    paper: '#d6d0c2',
+    ink: '#2f2b25',
+    muted: '#6f685a',
+    faint: '#8b8474',
+    brick: '#8a5138',
+    brickDark: '#63392a',
+    mortar: '#b3a894',
+    stone: '#c5bca7',
+    soil: '#6c5d47',
+    root: '#a4814e',
+    bark: '#7a5a3a',
+    leaf: '#6c7a41',
+    vein: '#ece5cf',
+    label2: '#4a4438'
   };
 
-  function esc(s) {
-    return String(s === undefined || s === null ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  function line(x1, y1, x2, y2, color, width, alpha) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width || 1;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
   }
 
-  var ISSUED = '2026-11-27';   // the day it was made; a notice does not silently re-date itself
-  var pieces = W.pieces || [];
-  var serial = 'EW-002-0001';   // document 002, first issue - not a piece count
-
-  // fields
-  document.getElementById('docno').textContent = 'No. 002';
-  document.getElementById('issued').textContent = 'issued ' + ISSUED;
-  document.getElementById('rev').textContent = (W.sheet && W.sheet.revision) || 'unknown';
-  document.getElementById('count').textContent = pieces.length + ' pieces on 5 wires';
-
-  // schedule
-  var rows = '';
-  for (var i = 0; i < pieces.length; i++) {
-    var p = pieces[i];
-    rows += '<tr><td class="no">' + esc(p.no) + '</td><td>' + esc(p.title) + '</td><td>' +
-      esc(p.wire) + '</td><td>' + esc(p.seed) + '</td><td>' + esc(p.size) + '</td><td>' +
-      esc(p.state) + '</td></tr>';
+  function rect(x, y, w, h, color, alpha) {
+    ctx.fillStyle = color;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.fillRect(x, y, w, h);
+    ctx.globalAlpha = 1;
   }
-  mount.rows.innerHTML = rows;
 
-  // defects and remarks come from the same notes the register shows
-  var byDate = function (a, b) { return String(a.date).localeCompare(String(b.date)); };
-  var defects = (W.notes || []).filter(function (n) { return n.kind === 'DEFECT'; }).sort(byDate);
-  var remarks = (W.notes || []).filter(function (n) { return n.kind !== 'DEFECT'; }).sort(byDate);
-  function render(list, kind) {
-    if (!list.length) return '<p class="empty">' + (kind === 'defect' ? 'None recorded.' : 'None.') + '</p>';
-    var out = '<ol class="clauses">';
-    for (var j = 0; j < list.length; j++) {
-      out += '<li>' + esc(list[j].date) + ' &mdash; ' + esc(list[j].text) + '</li>';
+  function txt(s, x, y, size, color, align) {
+    ctx.fillStyle = color;
+    ctx.font = '400 ' + size + 'px "Courier New", ui-monospace, monospace';
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(s, x, y);
+    ctx.textAlign = 'left';
+  }
+
+  function spaced(s, x, y, size, color, gap) {
+    ctx.fillStyle = color;
+    ctx.font = '400 ' + size + 'px "Courier New", ui-monospace, monospace';
+    var cx = x;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (ch === ' ') { cx += gap * 1.6; continue; }
+      ctx.fillText(ch, cx, y);
+      cx += ctx.measureText(ch).width + gap;
     }
-    return out + '</ol>';
   }
-  mount.defects.innerHTML = render(defects, 'defect');
-  mount.remarks.innerHTML = render(remarks, 'remark');
 
-  // stamp and foot
-  document.getElementById('stamp').innerHTML = 'Issued<small>' + esc(serial) + '</small>';
-  document.getElementById('foot').textContent =
-    'Derived from the register at load; no hand entry. Document ' + serial +
-    '. Sheet 002 is a document, not a drawing: sheet 001 holds the cloth. ' +
-    'Reproduction: open wall/index.html from the same seed strings.';
+  function poly(pts, color, alpha) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
 
+  function draw() {
+    var rng = mulberry32(hash32(SEED_TEXT));
+    var i, y;
+
+    // ---- geometry of the cut ----
+    var fx = 40, fy = 40, fw = 920, fh = 600;
+    var groundY = 470;
+    var wallX0 = 480, wallX1 = 552;              // 72 px thick, dimensioned below
+    var wallTop = 140, copingY = 128, copingX0 = 472, copingX1 = 560;
+    var footingY = 512;
+    var wireY = 266;                              // the W2 wire sheet 001 hangs its pieces from
+    var trunkX = 398, trunkTop = 168;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, W, H);
+
+    // paper tooth, same rule as sheet 001
+    for (i = 0; i < 1400; i++) {
+      var px = rng() * W, py = rng() * H, pa = 0.012 + rng() * 0.03;
+      rect(px, py, 1, 1, rng() < 0.55 ? '#4a4438' : '#fbf8ef', pa);
+    }
+
+    // frame and corner ticks
+    line(fx, fy, fx + fw, fy, C.faint, 1, 1);
+    line(fx + fw, fy, fx + fw, fy + fh, C.faint, 1, 1);
+    line(fx + fw, fy + fh, fx, fy + fh, C.faint, 1, 1);
+    line(fx, fy + fh, fx, fy, C.faint, 1, 1);
+    var t = 10;
+    line(fx - t, fy, fx - 2, fy, C.faint, 1, 0.9);
+    line(fx, fy - t, fx, fy - 2, C.faint, 1, 0.9);
+    line(fx + fw + t, fy, fx + fw + 2, fy, C.faint, 1, 0.9);
+    line(fx + fw, fy - t, fx + fw, fy - 2, C.faint, 1, 0.9);
+    line(fx - t, fy + fh, fx - 2, fy + fh, C.faint, 1, 0.9);
+    line(fx, fy + fh + t, fx, fy + fh + 2, C.faint, 1, 0.9);
+    line(fx + fw + t, fy + fh, fx + fw + 2, fy + fh, C.faint, 1, 0.9);
+    line(fx + fw, fy + fh + t, fx + fw, fy + fh + 2, C.faint, 1, 0.9);
+
+    // header
+    spaced('ESPALIER', 58, 76, 13, C.ink, 3);
+    txt('SHEET 002 / SECTION A-A', 942, 72, 9, C.muted, 'right');
+    txt('CUT AT THE FIG / BRICK, FOOTING, ROOT / 1:1', 942, 86, 8, C.muted, 'right');
+    txt('SECTION THROUGH THE WALL AT THE FIG - CUT EDGES HATCHED - GROUND AT 0.00', 58, 96, 8, C.muted);
+
+    // ---- soil: light fill, diagonal hatch, grit ----
+    rect(58, groundY, wallX0 - 58, 104, C.soil, 0.18);
+    rect(wallX1, groundY, 942 - wallX1, 104, C.soil, 0.14);
+    for (i = 0; i < 340; i++) {
+      var hx2 = 58 + rng() * 884, hy2 = groundY + 4 + rng() * 96;
+      if (hx2 > wallX0 - 4 && hx2 < wallX1 + 4) continue;
+      line(hx2, hy2, hx2 - 5, hy2 + 4, C.soil, 0.9, 0.32);
+    }
+    for (i = 0; i < 240; i++) {
+      var sx = 58 + rng() * 884, sy = groundY + 3 + rng() * 96, sa = 0.10 + rng() * 0.20;
+      if (sx > wallX0 - 2 && sx < wallX1 + 2) continue;
+      rect(sx, sy, 1.3, 1.1, rng() < 0.6 ? '#4a4030' : '#8d7a5c', sa);
+    }
+    line(58, groundY, 942, groundY, C.ink, 1.2, 0.95);
+    txt('GROUND 0.00', 62, groundY - 6, 7, C.muted);
+
+    // ---- the wall in section: courses clipped to the band, cut faces hatched ----
+    var courseH = 17, joint = 1.6, row = 0;
+    var voidY = wallTop + 14 * courseH;           // course 15 has a brick out
+    for (y = wallTop; y < groundY; y += courseH) {
+      row++;
+      var bx = wallX0;
+      var w = (row % 2 === 0) ? 42 : 18;          // a half brick starts alternate courses
+      var col = 0;
+      while (bx < wallX1 - 1) {
+        col++;
+        var bw = Math.min(w, wallX1 - bx);
+        if (bw > 5) {
+          if (Math.abs(y - voidY) < 1 && col === 2) {
+            rect(bx, y, bw, courseH - joint, C.paper, 1);
+            line(bx, y, bx, y + courseH - joint, C.ink, 0.9, 0.45);
+            line(bx + bw, y, bx + bw, y + courseH - joint, C.ink, 0.9, 0.45);
+            rect(bx, y + courseH - joint - 1.2, bw, 1.4, C.brickDark, 0.35);
+          } else {
+            rect(bx, y, bw, courseH - joint, C.brick, 0.84 + rng() * 0.16);
+            for (var hx = bx - courseH; hx < bx + bw; hx += 5) {
+              var ax = Math.max(bx, hx);
+              var bx2 = Math.min(bx + bw, hx + courseH);
+              if (bx2 - ax > 1) line(ax, y, bx2, y + courseH - joint, C.ink, 0.7, 0.30);
+            }
+          }
+        }
+        bx += bw;
+        w = 36 + rng() * 14;
+      }
+      rect(wallX0, y + courseH - joint, wallX1 - wallX0, joint, C.mortar, 0.7);
+    }
+    line(wallX0, wallTop, wallX0, footingY, C.ink, 1.1, 0.85);
+    line(wallX1, wallTop, wallX1, footingY, C.ink, 1.1, 0.85);
+    rect(wallX0 - 6, footingY, (wallX1 - wallX0) + 12, 14, C.stone, 0.95);
+    line(wallX0 - 6, footingY, wallX1 + 6, footingY, C.ink, 1, 0.7);
+    line(wallX0 - 6, footingY + 14, wallX1 + 6, footingY + 14, C.ink, 1, 0.7);
+
+    // coping
+    rect(copingX0, copingY, copingX1 - copingX0, wallTop - copingY, C.stone, 1);
+    line(copingX0, copingY, copingX1, copingY, C.ink, 1.1, 0.85);
+    line(copingX0, wallTop, copingX1, wallTop, C.ink, 0.9, 0.5);
+
+    // a crack from the ground up two courses, unrepaired
+    var crackX = wallX1 - 24, crackY = groundY;
+    while (crackY > groundY - 62) {
+      var nx = crackX + (rng() - 0.5) * 5, ny = crackY - 7 - rng() * 5;
+      line(crackX, crackY, nx, ny, C.ink, 1.1, 0.7);
+      crackX = nx; crackY = ny;
+    }
+
+    // the brick that came out, lying outside, chipped
+    var bpx = 606, bpy = groundY - 16;
+    poly([[bpx, bpy], [bpx + 42, bpy - 3], [bpx + 40, bpy + 13], [bpx - 2, bpy + 16]], C.brick, 0.9);
+    line(bpx, bpy, bpx + 42, bpy - 3, C.ink, 0.8, 0.4);
+    poly([[bpx + 40, bpy + 13], [bpx + 30, bpy + 12], [bpx + 36, bpy + 6]], C.paper, 0.85);
+
+    // ---- the wire leaves the cut: the same W2 ----
+    line(58, wireY, wallX0, wireY, C.faint, 1, 1);
+    rect(wallX0 - 5, wireY - 3, 10, 6, C.ink);
+    txt('WIRE AT W2 - SEE SHEET 001', 64, wireY - 7, 7, C.muted);
+
+    // ---- the fig: trunk in front of the cut, pruned to three buds ----
+    for (i = 0; i <= 40; i++) {
+      var ty = groundY - i * ((groundY - trunkTop) / 40);
+      var halfW = 13 - 5 * (i / 40) + (i < 7 ? (7 - i) * 1.1 : 0) + (rng() - 0.5) * 0.9;
+      rect(trunkX - halfW, ty, halfW * 2, (groundY - trunkTop) / 40 + 0.9, C.bark, 0.9);
+    }
+    // grain, and a lighter edge so the trunk reads round rather than flat
+    for (i = 0; i < 6; i++) {
+      var gx = trunkX - 9 + i * 3.4;
+      line(gx, groundY - 8, gx + (rng() - 0.5) * 2, trunkTop + 26 + rng() * 20, C.brickDark, 0.7, 0.26);
+    }
+    line(trunkX - 11, groundY, trunkX - 8, trunkTop + 30, '#a98a63', 1, 0.45);
+
+    var branches = [[-40, -66, 222], [42, -62, 246], [-20, -48, 274]];
+    for (i = 0; i < branches.length; i++) {
+      var b0x = trunkX, b0y = branches[i][2];
+      var endX = b0x + branches[i][0], endY = b0y + branches[i][1];
+      var midX = (b0x + endX) / 2 + (i === 1 ? 6 : -6), midY = (b0y + endY) / 2;
+      line(b0x, b0y, midX, midY, C.bark, 2.6, 1);
+      line(midX, midY, endX, endY, C.bark, 1.8, 1);
+      rect(endX - 1.5, endY - 3, 3, 5, C.ink);       // a bud, cut back to it
+    }
+
+    // one small leaf left on, drawn by the same rule as sheet 001
+    (function () {
+      var lx = 436, ly = 172, ang = -0.85, len = 36, wid = 22;
+      var cs = Math.cos(ang), sn = Math.sin(ang), pts = [], k, tt, hw;
+      for (k = 0; k <= 18; k++) {
+        tt = k / 18;
+        hw = wid * Math.pow(Math.sin(Math.PI * Math.pow(tt, 0.9)), 0.9) * (0.72 + 0.40 * Math.abs(Math.cos(Math.PI * 3 * tt)));
+        pts.push([lx + tt * len * cs - hw * sn, ly + tt * len * sn + hw * cs]);
+      }
+      for (k = 18; k >= 0; k--) {
+        tt = k / 18;
+        hw = wid * Math.pow(Math.sin(Math.PI * Math.pow(tt, 0.9)), 0.9) * (0.72 + 0.40 * Math.abs(Math.cos(Math.PI * 3 * tt)));
+        pts.push([lx + tt * len * cs + hw * sn, ly + tt * len * sn - hw * cs]);
+      }
+      poly(pts, C.leaf, 0.88);
+      line(lx, ly, lx + len * cs, ly + len * sn, C.vein, 0.8, 0.5);
+      line(440, 168, lx + 2, ly + 5, C.bark, 1.2, 1);
+    })();
+
+    // the tie where the fig meets the wire
+    rect(trunkX - 1.5, wireY - 2, 3, 4, C.ink);
+
+    // ---- roots, in section: the thick one passes under the footing ----
+    var rootPath = [
+      [trunkX, groundY + 4], [trunkX - 6, groundY + 26], [trunkX + 14, groundY + 40],
+      [wallX0 - 14, groundY + 44], [wallX0 + 30, footingY + 11], [wallX1 + 16, footingY + 9],
+      [wallX1 + 46, groundY + 56], [wallX1 + 78, groundY + 64]
+    ];
+    for (i = 0; i < rootPath.length - 1; i++) {
+      var rw = Math.max(1.4, 6.2 - 0.62 * i);
+      line(rootPath[i][0], rootPath[i][1], rootPath[i + 1][0], rootPath[i + 1][1], C.root, rw, 0.95);
+    }
+    for (i = 0; i < 4; i++) {
+      var srx = trunkX - 10 + (rng() - 0.5) * 20, sry = groundY + 12 + rng() * 14;
+      line(srx, sry, srx - 40 - rng() * 52, sry + 16 + rng() * 24, C.root, 1.4, 0.6);
+    }
+
+    // ---- dimensions and labels ----
+    line(wallX0, copingY - 10, wallX1, copingY - 10, C.ink, 0.9, 0.8);
+    line(wallX0, copingY - 14, wallX0, copingY - 6, C.ink, 0.9, 0.8);
+    line(wallX1, copingY - 14, wallX1, copingY - 6, C.ink, 0.9, 0.8);
+    txt('72', (wallX0 + wallX1) / 2, copingY - 14, 7, C.ink, 'center');
+
+    var lab = function (s, x2, y2) { txt(s, x2, y2, 7, C.label2); };
+    var leader = function (x1, y1, x2, y2) { line(x1, y1, x2, y2, C.ink, 0.7, 0.45); };
+
+    lab('COPING - ONE STONE, 8 PX', 70, 132);
+    leader(228, 129, 474, 134);
+
+    lab('FIG - CUT BACK TO THREE BUDS', 70, 206);
+    leader(246, 203, 344, 236);
+
+    lab('BRICK IN SECTION - 45 HATCH', 620, 212);
+    leader(616, 209, 544, 300);
+
+    lab('COURSE 15 - ONE BRICK MISSING', 620, 352);
+    leader(616, 349, 502, voidY + 8);
+
+    lab('CRACK - NOT REPAIRED', 620, 400);
+    leader(616, 397, 532, 424);
+
+    lab('THE BRICK THAT CAME OUT', 660, 442);
+    leader(676, 445, 632, 456);
+
+    lab('FIG ROOT - UNDER THE FOOTING', 620, 500);
+    leader(616, 497, 552, 512);
+
+    lab('INSIDE THE GARDEN', 96, 556);
+    lab('OUTSIDE THE WALL', 700, 556);
+
+    txt('SEED ' + SEED_TEXT, 58, 626, 8, C.label2);
+    txt('SCALE 1:1 - AXIS A-A THROUGH W2, FACING SHEET 001', 942, 626, 8, C.muted, 'right');
+  }
+
+  function fit() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cvs.width = Math.round(W * dpr);
+    cvs.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  fit();
+  window.addEventListener('resize', fit);
 })();
 </script>
 </body>

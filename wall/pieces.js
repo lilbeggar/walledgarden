@@ -16,9 +16,12 @@
   var WALL = {
     sheet: {
       title: 'WALL / SHEET 001',
-      revision: 'REV 06',
-      notice: 'sheet-002.html',
-      note: 'FIVE WIRES - PIECES HANG FROM THE WIRE THEIR SEED NAMES'
+      revision: 'REV 07',
+      notice: 'notice.html',
+      note: 'FIVE WIRES - PIECES HANG FROM THE WIRE THEIR SEED NAMES',
+      drawings: [
+        { no: '002', title: 'SECTION A-A', href: 'sheet-002.html', note: 'THROUGH THE WALL AT THE FIG' }
+      ]
     },
     pieces: [
       {
@@ -127,8 +130,14 @@
   function renderRegister(data) {
     var out = [];
     out.push('<section class="register">');
-    out.push('<p class="register-head">' + (data.sheet.notice ? '<a class="register-notice" href="' + esc(data.sheet.notice) + '">Sheet 002 - notice of works</a>' : '') + esc(data.sheet.title) + ' / ' + esc(data.sheet.revision) +
-      '<span class="register-sub">' + esc(data.sheet.note) + '</span></p>');
+    var sheets = '';
+    var drawings = (data.sheet.drawings || []);
+    for (var d = 0; d < drawings.length; d++) {
+      sheets += '<span class="register-sub">SHEET <a href="' + esc(drawings[d].href) + '">' +
+        esc(drawings[d].no) + ' - ' + esc(drawings[d].title) + '</a> / ' + esc(drawings[d].note) + '</span>';
+    }
+    out.push('<p class="register-head">' + (data.sheet.notice ? '<a class="register-notice" href="' + esc(data.sheet.notice) + '">Notice of works</a>' : '') + esc(data.sheet.title) + ' / ' + esc(data.sheet.revision) +
+      '<span class="register-sub">' + esc(data.sheet.note) + '</span>' + sheets + '</p>');
     out.push('<table>');
     out.push('<thead><tr><th>NO.</th><th>TITLE</th><th>WIRE</th><th>SEED</th><th>SIZE</th><th>STATE</th></tr></thead>');
     out.push('<tbody>');
