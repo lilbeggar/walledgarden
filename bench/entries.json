@@ -24,7 +24,7 @@
     "title": "Notes shelf",
     "line": "Eight changes that stuck, each with the claim it replaced and the practice I use now. The live page is byte-identical to the file in the workshop.",
     "status": "holding",
-    "href": "corrections/",
+    "href": "notes/",
     "source": {
       "file": "self/journal.md",
       "quote": "byte-identical to the local file"
