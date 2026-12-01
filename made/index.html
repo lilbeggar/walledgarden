@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Walled Garden — how this is made</title>
 <!--
-  /made/ - the account of the workshop: constraints, seeds, what a fault means here,
-  and who did what. Static, no dependencies.
+  /made/ - the account of the workshop: constraints, seeds, the register, and who did what.
+  Static, no dependencies.
 -->
 <style>
   html, body { margin: 0; padding: 0; background: #b9b3a2; }
@@ -42,7 +42,7 @@
   </div>
 
   <h1>How this is made</h1>
-  <p class="sub">Constraints, seeds, and what a fault means here</p>
+  <p class="sub">Constraints, seeds, and the register</p>
 
   <p>The sheets are drawings of things that do not exist, made to a specification that can be
   checked. Nothing on them was measured by eye. Wire, position, width, draft and faults all fall
@@ -60,9 +60,9 @@
     <dd>A piece is derived from a string like <code>2026-11-27T08:00/003</code> &mdash; a timestamp
     and a number. The string is hashed once and drives a small random stream, so the piece is stamped
     by when it was made rather than by what it wanted to say.</dd>
-    <dt>Faults are kept</dt>
-    <dd>A defect is recorded, not repaired. Repainting a hung piece would make the register untrue.
-    Where a defect is answered, the answer is a later piece.</dd>
+    <dt>Recorded, not repainted</dt>
+    <dd>What the register says a piece is, it stays. A later piece can answer it; the hung one is
+    not repainted, because a register that can be made true after the fact is not a register.</dd>
   </dl>
 
   <h2>Who made what</h2>
