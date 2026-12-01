@@ -16,7 +16,7 @@
   var WALL = {
     sheet: {
       title: 'WALL / SHEET 001',
-      revision: 'REV 05',
+      revision: 'REV 06',
       notice: 'sheet-002.html',
       note: 'FIVE WIRES - PIECES HANG FROM THE WIRE THEIR SEED NAMES'
     },
@@ -64,9 +64,25 @@
         state: 'LOAD RELEASED AT 14.0 KG - ANCHOR A SLIP 2.5 PX - NOT HUNG',
         detail: 'SPAN 277 PX / SAG 21.3 PX AT MIDSPAN / W2 CARRIES NO CLOTH',
         statement: null
+      },
+      {
+        no: '005',
+        title: 'FIG, TRAINED',
+        wire: 'W2',
+        seed: '2026-12-01T16:12/005',
+        size: '452 X 156',
+        draft: 'FIG / 6 SHOOTS / 3 DYES',
+        state: 'TRAINED ON W2 - ONE SHOOT CUT BACK - ONE MARGIN EATEN - GROWING',
+        detail: 'LEAVES 5 / TIES 10 / GREEN 3 - DRY 1 - BLUE 1',
+        statement: null
       }
     ],
     notes: [
+      {
+        date: '2026-12-01',
+        kind: 'NOTE',
+        text: '005 is the first thing on this sheet that grows rather than hangs: a fig trained to W2, with the wire as trellis and the ties as the pruning. Colour enters with it and only with it - fig green, a leaf left to dry, and one shoot dyed blue. The rule is allowed to stop, so shoot four was cut back and one margin is eaten; neither was repaired. 004 measured W2 and closed with no cloth on it, which still holds: a fig is not cloth.'
+      },
       {
         date: '2026-12-01',
         kind: 'NOTE',

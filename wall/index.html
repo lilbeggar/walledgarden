@@ -105,6 +105,7 @@
   var SEED2_TEXT = '2026-11-25T17:00/002';
   var SEED3_TEXT = '2026-11-27T08:00/003';
   var SEED4_TEXT = '2026-12-01T15:30/004';
+  var SEED5_TEXT = '2026-12-01T16:12/005';
   var W = 1000, H = 680;
 
   var cvs = document.getElementById('wall');
@@ -575,6 +576,153 @@
     var lab3b = 'SEED ' + SEED3_TEXT + ' / SAG ' + sag3.toFixed(1) + ' PX';
     txt(lab3a, bandX3 - 6, 542, 8, C.ink);
     txt(lab3b, bandX3 - 6, 554, 8, C.label2);
+
+    // ---- piece 005: a fig, trained on W2 ----
+    // The first thing on this sheet that grows rather than hangs. My name's own image: a tree
+    // trained flat against a wall, the wires used as trellis and the ties as the pruning. Colour
+    // comes in with it - three dyes, no gradient: fig green, a leaf left to dry, and one shoot
+    // dyed blue. The rule is allowed to stop, so one shoot stops and one margin is eaten.
+    var rng5 = mulberry32(hash32(SEED5_TEXT));
+    var FIG = {
+      green: '#6c7a41',
+      dry: '#a89c69',
+      blue: '#476b88',
+      stem: '#3b352b',
+      vein: '#ece5cf'
+    };
+    var figWireY = wireTop + gap;                  // W2, the wire piece 004 measured
+
+    // clear span on W2: only cloth crossing the wire blocks columns
+    var blocked5 = [];
+    if (wireY <= figWireY && wireY + bandH >= figWireY) blocked5.push([bandX - 12, bandX + bandW + 12]);
+    if (wireY2 <= figWireY && wireY2 + bandH2 >= figWireY) blocked5.push([bandX2 - 12, bandX2 + realW2 + 12]);
+    if (wireY3 <= figWireY && hem3 >= figWireY) blocked5.push([bandX3 - 12, bandX3R + 12]);
+    blocked5.sort(function (a, b) { return a[0] - b[0]; });
+    var gap5 = { x: 62, w: 0 }, cur5 = 62;
+    for (var b5 = 0; b5 <= blocked5.length; b5++) {
+      var stop5 = b5 < blocked5.length ? blocked5[b5][0] : 938;
+      if (stop5 - cur5 > gap5.w) { gap5.x = cur5; gap5.w = stop5 - cur5; }
+      if (b5 < blocked5.length) cur5 = Math.max(cur5, blocked5[b5][1]);
+    }
+    var bx5 = gap5.x + 16;
+    var tip5 = Math.min(bx5 + 452, gap5.x + gap5.w - 18);
+
+    function figY5(x) {
+      return figWireY - 3 + Math.sin((x - bx5) * 0.013) * 2.4;
+    }
+
+    // the stem: one line along the wire, tapering toward the growing tip
+    var px5 = bx5, py5 = figY5(bx5);
+    for (var q6 = 1; q6 <= 80; q6++) {
+      var sx5 = bx5 + ((tip5 - bx5) * q6) / 80;
+      var sy5 = figY5(sx5);
+      line(px5, py5, sx5, sy5, FIG.stem, 2.6 - 1.5 * (q6 / 80), 1);
+      px5 = sx5; py5 = sy5;
+    }
+
+    // ties: the wire is what shapes it
+    var ties5 = 0;
+    for (var tx5 = bx5 + 22; tx5 < tip5 - 8; tx5 += 44) {
+      line(tx5, figY5(tx5), tx5, figWireY, C.faint, 1, 0.75);
+      rect(tx5 - 1.5, figWireY - 1.5, 3, 3, C.ink);
+      ties5++;
+    }
+
+    // a blade: midrib along +x from the base. The half-width follows a fig silhouette - three
+    // big lobes, sinuses between them, a small fourth, then the point - sampled as a Catmull-Rom
+    // spline through fixed control points, so the shape is drawn by a rule and is still a leaf.
+    var FIG_PROFILE = [
+      [0.00, 0.10], [0.05, 0.40], [0.13, 0.56], [0.21, 0.34], [0.31, 0.70],
+      [0.43, 0.42], [0.56, 0.60], [0.69, 0.28], [0.84, 0.24], [1.00, 0.00]
+    ];
+
+    function profileAt(u) {
+      var P = FIG_PROFILE, m = P.length - 1;
+      var x = u * m, j = Math.min(m - 1, Math.floor(x)), s = x - j;
+      var p0 = P[Math.max(0, j - 1)], p1 = P[j], p2 = P[Math.min(m, j + 1)], p3 = P[Math.min(m, j + 2)];
+      function cr(a, b, c, d) {
+        return 0.5 * ((2 * b) + (-a + c) * s + (2 * a - 5 * b + 4 * c - d) * s * s +
+          (-a + 3 * b - 3 * c + d) * s * s * s);
+      }
+      return [cr(p0[0], p1[0], p2[0], p3[0]), cr(p0[1], p1[1], p2[1], p3[1])];
+    }
+
+    function blade5(len, wid, bitten) {
+      var N = 30, i, prof, t, f, pts = [], veins = [];
+      var dn = [], up = [];
+      for (i = 0; i <= N; i++) {
+        prof = profileAt(i / N);
+        t = prof[0];
+        f = prof[1];
+        if (bitten && t > 0.44 && t < 0.62) f *= 0.20;
+        if (bitten && t < 0.03) f = 0.10;
+        dn.push([t * len, -f * wid]);
+        up.push([t * len, f * wid]);
+      }
+      for (i = 0; i <= N; i++) pts.push(dn[i]);
+      for (i = N; i >= 0; i--) pts.push(up[i]);
+      veins.push([[0.03 * len, 0], [0.97 * len, 0]]);
+      var lobes = [[0.13, 0.56], [0.31, 0.70], [0.56, 0.60], [0.84, 0.24]];
+      for (i = 0; i < lobes.length; i++) {
+        veins.push([[0.04 * len, 0], [lobes[i][0] * len, lobes[i][1] * wid * 0.88]]);
+        veins.push([[0.04 * len, 0], [lobes[i][0] * len, -lobes[i][1] * wid * 0.88]]);
+      }
+      return { pts: pts, veins: veins };
+    }
+
+    function drawLeaf5(bx, by, len, wid, ang, fill, bitten) {
+      var cs = Math.cos(ang), sn = Math.sin(ang), lf = blade5(len, wid, bitten), i;
+      function toC(p) {
+        return [bx + p[0] * cs - p[1] * sn, by + p[0] * sn + p[1] * cs];
+      }
+      var pts = lf.pts.map(toC);
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.globalAlpha = 0.9;
+      ctx.fill();
+      ctx.strokeStyle = FIG.stem;
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = 0.62;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      for (i = 0; i < lf.veins.length; i++) {
+        var v0 = toC(lf.veins[i][0]), v1 = toC(lf.veins[i][1]);
+        line(v0[0], v0[1], v1[0], v1[1], FIG.vein, 0.8, i === 0 ? 0.6 : 0.45);
+      }
+    }
+
+    // six shoots: the first two are last season's and drying, the newest was dyed. Shoot 4
+    // stopped, so it is a cut stub with no leaf.
+    var leaves5 = 0;
+    for (var sh5 = 1; sh5 <= 6; sh5++) {
+      var shx = bx5 + 40 + ((tip5 - bx5 - 70) * (sh5 - 1)) / 5;
+      var dir = (sh5 % 2 === 1) ? -1 : 1;
+      var shlen = 20 + rng5() * 16;
+      if (sh5 <= 2) shlen = 14 + rng5() * 8;      // the old shoots hold their leaves close
+      var shEy = figY5(shx) + dir * shlen;
+      line(shx, figY5(shx), shx + 1.5, shEy, FIG.stem, 1.2, 1);
+      if (sh5 === 4) {
+        rect(shx - 0.5, shEy - 1.5, 3.5, 3.5, C.ink);
+        continue;
+      }
+      var ang5 = (dir < 0 ? -Math.PI / 2 : Math.PI / 2) + (rng5() - 0.5) * 0.5;
+      var len5 = 46 + rng5() * 14;
+      if (sh5 <= 2) len5 = 38 + rng5() * 8;
+      if (sh5 === 6) len5 = 44;
+      var fill5 = sh5 === 6 ? FIG.blue : (sh5 <= 2 ? FIG.dry : FIG.green);
+      drawLeaf5(shx + 1.5, shEy, len5, len5 * 0.70, ang5, fill5, sh5 === 3);
+      leaves5++;
+    }
+
+    // terminal bud: the branch is still going
+    rect(tip5 - 1, figY5(tip5) - 3, 2.5, 6, C.ink);
+
+    // the label, stuck at the base like a plant's, not a schedule
+    txt('FIG, TRAINED / W2', bx5 - 4, figWireY + 68, 8, C.ink);
+    txt('SEED ' + SEED5_TEXT, bx5 - 4, figWireY + 79, 7, C.label2);
 
     // ---- piece 004: proof load ----
     // The three bands all assume their wire holds. This is the wall measuring that assumption
