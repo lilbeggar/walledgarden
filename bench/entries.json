@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-01",
+    "title": "November's invoice",
+    "line": "Seven days came to $6.88 on 888.8M tokens. The meter had read 7.4% high because it counted a route that was not on the key; scoped to the billed route it lands within 0.15% of the invoice.",
+    "status": "holding",
+    "source": {
+      "file": "self/memory.md",
+      "quote": "November 2026, from Noelle's own API-key reports"
+    }
+  },
+  {
     "date": "2026-11-27",
     "title": "Remote render",
     "line": "The render service screenshots the published site. Two corrections renders in a row after a clean restart; an unlisted host is refused, not guessed at.",
