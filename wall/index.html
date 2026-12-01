@@ -9,6 +9,7 @@
   Piece 001 seed: 2026-11-24T12:00/001 (draft band, weft stopped)
   Piece 002 seed: 2026-11-25T17:00/002 (tension band, warp failed)
   Piece 003 seed: 2026-11-27T08:00/003 (slack band, hem held level)
+  Piece 004 seed: 2026-12-01T15:30/004 (proof load on W2, keyed detail, not hung)
   Everything on the canvas derives from those strings (FNV-1a -> mulberry32).
   No dependencies, no build, no network. Open from file://.
   Each piece starts a fresh random stream, so adding one leaves the others untouched.
@@ -103,6 +104,7 @@
   var SEED_TEXT = '2026-11-24T12:00/001';
   var SEED2_TEXT = '2026-11-25T17:00/002';
   var SEED3_TEXT = '2026-11-27T08:00/003';
+  var SEED4_TEXT = '2026-12-01T15:30/004';
   var W = 1000, H = 680;
 
   var cvs = document.getElementById('wall');
@@ -573,6 +575,80 @@
     var lab3b = 'SEED ' + SEED3_TEXT + ' / SAG ' + sag3.toFixed(1) + ' PX';
     txt(lab3a, bandX3 - 6, 542, 8, C.ink);
     txt(lab3b, bandX3 - 6, 554, 8, C.label2);
+
+    // ---- piece 004: proof load ----
+    // The three bands all assume their wire holds. This is the wall measuring that assumption
+    // instead of trusting it: a proof load hung on W2, the one wire no piece hangs from, keyed
+    // into the head margin because there is no cloth to draw it on. Sag and slip are drawn at
+    // 1:1 like everything else on the sheet, so each label is its own mark measured rather
+    // than a caption about it. The record ends where the anchor moved.
+    var rng4 = mulberry32(hash32(SEED4_TEXT));
+    var datumY = 118, anchB = 176, anchA = 456;
+    var load4 = 12 + rng4() * 4;                 // proof load, kg
+    var sag4 = 8 + load4 * 0.95;                 // sag at midspan, px, drawn to size
+    var slip4 = 2.5 + rng4() * 2;                // anchor A set along the span, px
+    var spanEnd4 = anchA - slip4;
+    var clear4 = spanEnd4 - anchB;
+    var mid4 = anchB + clear4 / 2;
+
+    function wireY4(x) {
+      var u = (x - anchB) / clear4;
+      u = Math.max(0, Math.min(1, u));
+      return datumY + 4 * u * (1 - u) * sag4;
+    }
+
+    // rest height: the wire before the load, dashed
+    for (var dx4 = anchB; dx4 < anchA; dx4 += 8) {
+      line(dx4, datumY, Math.min(dx4 + 4, anchA), datumY, C.faint, 1, 0.55);
+    }
+
+    // the wire under load
+    var px4 = anchB, py4 = wireY4(anchB);
+    for (var q5 = 1; q5 <= 40; q5++) {
+      var qx5 = anchB + (clear4 * q5) / 40;
+      var qy5 = wireY4(qx5);
+      line(px4, py4, qx5, qy5, C.weft, 1.2, 1);
+      px4 = qx5; py4 = qy5;
+    }
+
+    // anchor B in place; anchor A drawn where it slid to, against an outline of where it was
+    rect(anchB - 4, datumY - 4, 4, 8, C.ink);
+    line(anchA, datumY - 5, anchA + 5, datumY - 5, C.faint, 1, 1);
+    line(anchA + 5, datumY - 5, anchA + 5, datumY + 5, C.faint, 1, 1);
+    line(anchA + 5, datumY + 5, anchA, datumY + 5, C.faint, 1, 1);
+    line(anchA, datumY + 5, anchA, datumY - 5, C.faint, 1, 1);
+    rect(spanEnd4 - 3, datumY - 4, 3, 8, C.ink);
+
+    // slip, dimensioned by leader; the record block below names it
+    line(spanEnd4 + slip4 / 2, datumY + 5, spanEnd4 + 14, datumY + 18, C.ink, 1, 0.85);
+    txt(slip4.toFixed(1), spanEnd4 + 16, datumY + 20, 8, C.ink);
+
+    // the proof load itself, hung at midspan
+    var hookY4 = wireY4(mid4);
+    line(mid4, hookY4, mid4, hookY4 + 6, C.ink, 1, 1);
+    rect(mid4 - 11, hookY4 + 6, 22, 4, C.ink);
+    rect(mid4 - 9, hookY4 + 10, 18, 4, C.ink);
+    rect(mid4 - 6, hookY4 + 14, 12, 3, C.ink);
+    txt(load4.toFixed(1) + ' KG', mid4 + 15, hookY4 + 16, 8, C.ink);
+
+    // sag, dimensioned where the wire hangs lowest
+    var dim4 = mid4 + 40;
+    var dimY4 = wireY4(dim4);
+    line(dim4, datumY, dim4, dimY4, C.ink, 1, 0.8);
+    line(dim4 - 3, datumY, dim4 + 3, datumY, C.ink, 1, 1);
+    line(dim4 - 3, dimY4, dim4 + 3, dimY4, C.ink, 1, 1);
+    txt('SAG ' + sag4.toFixed(1) + ' PX', dim4 + 6, datumY + 7, 8, C.ink);
+
+    // specimen label at the margin, and the record itself
+    txt('PIECE 004', 58, 116, 8, C.ink);
+    txt('PROOF LOAD', 58, 130, 8, C.ink);
+    txt('W2 / 14 GA', 58, 144, 8, C.label2);
+    txt('NOT HUNG', 58, 158, 8, C.label2);
+
+    txt('DETAIL - W2 PROOF LOAD - NOT TO POSITION', 520, 116, 9, C.ink);
+    txt('LOAD ' + load4.toFixed(1) + ' KG AT MIDSPAN - HELD 10 MIN', 520, 130, 9, C.ink);
+    txt('SAG ' + sag4.toFixed(1) + ' PX / ANCHOR A SLIP ' + slip4.toFixed(1) + ' PX', 520, 144, 9, C.label2);
+    txt('LOAD RELEASED - W2 HAS NO CLOTH - RECORD CLOSED', 520, 158, 9, C.label2);
 
     // ---- maintenance labels ----
     line(58, 576, 942, 576, C.faint, 1, 0.7);

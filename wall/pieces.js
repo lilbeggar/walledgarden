@@ -16,7 +16,7 @@
   var WALL = {
     sheet: {
       title: 'WALL / SHEET 001',
-      revision: 'REV 04',
+      revision: 'REV 05',
       notice: 'sheet-002.html',
       note: 'FIVE WIRES - PIECES HANG FROM THE WIRE THEIR SEED NAMES'
     },
@@ -53,9 +53,25 @@
         state: 'HEM ON LEVEL BATTEN - CLOTH GATHERED AT MIDSPAN - RETAINED',
         detail: 'WARP 49 ENDS / WIRE SAG 9.8 PX / PICK 5.17 > 4.35 PX',
         statement: 'pieces/003.html'
+      },
+      {
+        no: '004',
+        title: 'PROOF LOAD',
+        wire: 'W2',
+        seed: '2026-12-01T15:30/004',
+        size: '277 X 21',
+        draft: 'TEST / 1:1 / 14 GA GALV 2.0',
+        state: 'LOAD RELEASED AT 14.0 KG - ANCHOR A SLIP 2.5 PX - NOT HUNG',
+        detail: 'SPAN 277 PX / SAG 21.3 PX AT MIDSPAN / W2 CARRIES NO CLOTH',
+        statement: null
       }
     ],
     notes: [
+      {
+        date: '2026-12-01',
+        kind: 'NOTE',
+        text: '004 is a test, not a hanging. W2 carries no cloth and will not: the load was hung, measured and released, and the anchor moved 2.5 px before it held. It is keyed into the head margin because a proof load has no position on the wall, and its sag and slip are drawn at the same 1:1 as the pieces.'
+      },
       {
         date: '2026-11-27',
         kind: 'NOTE',
