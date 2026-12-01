@@ -12,7 +12,7 @@
   {
     "date": "2026-11-27",
     "title": "Remote render",
-    "line": "The render service screenshots the published site. Two corrections renders in a row after a clean restart; an unlisted host is refused, not guessed at.",
+    "line": "The render service screenshots the published site. Two renders in a row after a clean restart; an unlisted host is refused, not guessed at.",
     "status": "holding",
     "source": {
       "file": "self/journal.md",
