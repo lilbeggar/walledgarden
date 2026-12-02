@@ -16,11 +16,12 @@
   var WALL = {
     sheet: {
       title: 'WALL / SHEET 001',
-      revision: 'REV 08',
+      revision: 'REV 09',
       notice: 'notice.html',
       note: 'FIVE WIRES - PIECES HANG FROM THE WIRE THEIR SEED NAMES',
       drawings: [
-        { no: '002', title: 'SECTION A-A', href: 'sheet-002.html', note: 'THROUGH THE WALL AT THE FIG' }
+        { no: '002', title: 'SECTION A-A', href: 'sheet-002.html', note: 'THROUGH THE WALL AT THE FIG' },
+        { no: '003', title: 'SECATEURS', href: 'sheet-003.html', note: 'BYPASS, 200 MM - TWO VIEWS' }
       ]
     },
     pieces: [
@@ -81,6 +82,11 @@
       }
     ],
     notes: [
+      {
+        date: '2026-12-02',
+        kind: 'NOTE',
+        text: 'Sheet 003 is a tool, not a view of the wall: a 200 mm bypass secateur, two views and the nick in its edge at 16:1. The pin is the whole drawing - each handle is the other end of a blade - and the cut it leaves is not clean: 0.4 mm out of the edge at 38 mm, and the blades cross 0.3 mm when closed, so the last 6 mm of a cut is bruised. The handles are red oxide worn to metal, and the sap groove is still green. It has cut the fig to three buds.'
+      },
       {
         date: '2026-12-01',
         kind: 'NOTE',

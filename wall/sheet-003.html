@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espalier - Sheet 003, secateurs</title>
+<!--
+  SHEET 003 - SECATEURS, BYPASS, 200 MM
+  A tool of the trade drawn as a sheet draws it: two orthographic views and an 8:1 section
+  through the edge. The two members cross at one pin, so each handle is the other end of a
+  blade; the nick in the cutting edge is measured, not tidied. Deterministic from the seed
+  below (FNV-1a -> mulberry32). No dependencies, no build, no network. Opens from file://.
+-->
+<style>
+  html, body { margin: 0; padding: 0; background: #c9c3b4; }
+  body {
+    min-height: 100vh;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 0;
+  }
+  .sheet { width: min(1000px, calc(100vw - 48px)); }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1000 / 680;
+    background: #d6d0c2;
+  }
+  .foot {
+    font: 11px/1.6 "Courier New", ui-monospace, monospace;
+    color: #4a4438;
+    padding: 12px 2px 0;
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #8b8474;
+    margin-top: 14px;
+  }
+  .foot a { color: #35312a; text-decoration: none; border-bottom: 1px dotted #a99f8c; }
+  .foot a:hover { text-decoration-color: #2f2b25; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <canvas id="toolsheet" width="1000" height="680"></canvas>
+  <div class="foot">
+    <span>WALL / SHEET 003 - SECATEURS - 2:1</span>
+    <span><a href="index.html">back to sheet 001</a></span>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var SEED_TEXT = '2026-12-02T12:00/003';
+  var W = 1000, H = 680;
+  var MM = 2.1;                 // 2:1, one millimetre of tool to 2.1 px of sheet
+  var PX = 350, PY = 300;       // the pivot in view A
+
+  var cvs = document.getElementById('toolsheet');
+  var ctx = cvs.getContext('2d');
+
+  function hash32(s) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function mulberry32(a) {
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  var C = {
+    paper: '#d6d0c2',
+    ink: '#2f2b25',
+    muted: '#6f685a',
+    faint: '#8b8474',
+    steel: '#7d838a',
+    steelLight: '#aeb2b4',
+    steelDark: '#565c62',
+    red: '#9a4b3b',
+    redDark: '#71362b',
+    worn: '#b7b1a3',
+    rust: '#8a5138',
+    sap: '#6c7a41',
+    label2: '#4a4438'
+  };
+
+  function line(x1, y1, x2, y2, color, width, alpha) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width || 1;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  function rect(x, y, w, h, color, alpha) {
+    ctx.fillStyle = color;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.fillRect(x, y, w, h);
+    ctx.globalAlpha = 1;
+  }
+
+  function txt(s, x, y, size, color, align) {
+    ctx.fillStyle = color;
+    ctx.font = '400 ' + size + 'px "Courier New", ui-monospace, monospace';
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(s, x, y);
+    ctx.textAlign = 'left';
+  }
+
+  function spaced(s, x, y, size, color, gap) {
+    ctx.fillStyle = color;
+    ctx.font = '400 ' + size + 'px "Courier New", ui-monospace, monospace';
+    var cx = x;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (ch === ' ') { cx += gap * 1.6; continue; }
+      ctx.fillText(ch, cx, y);
+      cx += ctx.measureText(ch).width + gap;
+    }
+  }
+
+  function poly(pts, color, alpha) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  function outline(pts, color, width, alpha) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width || 0.8;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  function circlePts(cx, cy, r, n) {
+    var pts = [];
+    for (var i = 0; i < n; i++) {
+      var a = (i / n) * Math.PI * 2;
+      pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+    return pts;
+  }
+
+  // ---- the two members, in millimetres along their own axes ----
+  // The hook is the lower blade: short, thick at the point, and curved up toward the
+  // cutting blade. The cutting blade is the upper one: a long taper that also curves down.
+  // Both are 70 mm or less; the handles are 130 mm, which is what keeps it from being shears.
+  var HOOK = [
+    [-12, 7.2], [-6, 9.4], [0, 10.6], [8, 10.2], [16, 9.6], [24, 9.0],
+    [32, 8.6], [38, 8.2], [43, 7.9], [47, 7.4], [50, 6.6], [52, 5.8],
+    [53, 4.6]
+  ];
+  var BLADE = [
+    [-12, 7.0], [-6, 9.0], [0, 10.4], [8, 10.0], [16, 9.4], [24, 8.8],
+    [30, 8.2], [36, 7.4], [42, 6.4], [47, 5.0], [51, 3.6], [54, 2.2],
+    [57, 0.9], [60, 0.2]
+  ];
+  var HANDLE = [
+    [-140, 4.0], [-138.5, 10.0], [-135, 13.2], [-128, 14.0], [-115, 13.6],
+    [-100, 12.6], [-82, 11.4], [-64, 10.4], [-48, 9.4], [-36, 8.4], [-26, 7.4], [-10, 6.8]
+  ];
+
+  function axisPoint(ang, s, off) {
+    var a = ang * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a);
+    return [PX + (s * cs - off * sn) * MM, PY + (s * sn + off * cs) * MM];
+  }
+
+  function halfWidth(profile, s) {
+    for (var i = 1; i < profile.length; i++) {
+      if (s <= profile[i][0]) {
+        var a = profile[i - 1], b = profile[i];
+        var t = (s - a[0]) / (b[0] - a[0]);
+        return a[1] + (b[1] - a[1]) * t;
+      }
+    }
+    return profile[profile.length - 1][1];
+  }
+
+  function drawMember(ang, profile, mid, fill) {
+    var top = [], bot = [], i, p;
+    for (i = 0; i < profile.length; i++) top.push(axisPoint(ang, profile[i][0], mid(profile[i][0]) + profile[i][1]));
+    for (i = profile.length - 1; i >= 0; i--) bot.push(axisPoint(ang, profile[i][0], mid(profile[i][0]) - profile[i][1]));
+    poly(top.concat(bot), fill, 1);
+    outline(top.concat(bot), C.ink, 0.8, 0.9);
+  }
+
+  function drawHandle(ang, mid, fill, rng) {
+    var top = [], bot = [], i;
+    for (i = 0; i < HANDLE.length; i++) top.push(axisPoint(ang, HANDLE[i][0], mid(HANDLE[i][0]) + HANDLE[i][1]));
+    for (i = HANDLE.length - 1; i >= 0; i--) bot.push(axisPoint(ang, HANDLE[i][0], mid(HANDLE[i][0]) - HANDLE[i][1]));
+    var pts = top.concat(bot);
+    poly(pts, fill, 0.96);
+    outline(pts, C.ink, 0.9, 1);
+
+    // the paint is worn to bare metal at the butt and along the grip
+    var butt = [
+      axisPoint(ang, -139, -9), axisPoint(ang, -135, -13), axisPoint(ang, -131, -11),
+      axisPoint(ang, -128, 0), axisPoint(ang, -131, 8), axisPoint(ang, -136, 9)
+    ];
+    poly(butt, C.worn, 0.8);
+    for (i = 0; i < 7; i++) {
+      var s = -116 + i * 6 + rng() * 2;
+      var w = halfWidth(HANDLE, s);
+      var p1 = axisPoint(ang, s, -w + 1.2), p2 = axisPoint(ang, s + 1.4, w - 2.2);
+      line(p1[0], p1[1], p2[0], p2[1], C.worn, 0.8, 0.30 + rng() * 0.18);
+    }
+    // one deep scratch, down to the metal
+    var q1 = axisPoint(ang, -86, -10.4), q2 = axisPoint(ang, -78, 8.6);
+    line(q1[0], q1[1], q2[0], q2[1], C.worn, 1.2, 0.65);
+  }
+
+  function edgePolyline(ang, profile, mid, side, s0, s1, color, width, alpha) {
+    var n = 26, pts = [], i, s, w;
+    for (i = 0; i <= n; i++) {
+      s = s0 + (s1 - s0) * (i / n);
+      w = halfWidth(profile, s);
+      pts.push(axisPoint(ang, s, mid(s) + side * w));
+    }
+    for (i = 0; i < pts.length - 1; i++) line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], color, width, alpha);
+  }
+
+  function draw() {
+    var rng = mulberry32(hash32(SEED_TEXT));
+    var i, x, y;
+
+    var fx = 40, fy = 40, fw = 920, fh = 600;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, W, H);
+
+    // paper tooth, same rule as sheets 001 and 002
+    for (i = 0; i < 1400; i++) {
+      var px = rng() * W, py = rng() * H, pa = 0.012 + rng() * 0.03;
+      rect(px, py, 1, 1, rng() < 0.55 ? '#4a4438' : '#fbf8ef', pa);
+    }
+
+    // frame and corner ticks
+    line(fx, fy, fx + fw, fy, C.faint, 1, 1);
+    line(fx + fw, fy, fx + fw, fy + fh, C.faint, 1, 1);
+    line(fx + fw, fy + fh, fx, fy + fh, C.faint, 1, 1);
+    line(fx, fy + fh, fx, fy, C.faint, 1, 1);
+    var t = 10;
+    line(fx - t, fy, fx - 2, fy, C.faint, 1, 0.9);
+    line(fx, fy - t, fx, fy - 2, C.faint, 1, 0.9);
+    line(fx + fw + t, fy, fx + fw + 2, fy, C.faint, 1, 0.9);
+    line(fx + fw, fy - t, fx + fw, fy - 2, C.faint, 1, 0.9);
+    line(fx - t, fy + fh, fx - 2, fy + fh, C.faint, 1, 0.9);
+    line(fx, fy + fh + t, fx, fy + fh + 2, C.faint, 1, 0.9);
+    line(fx + fw + t, fy + fh, fx + fw + 2, fy + fh, C.faint, 1, 0.9);
+    line(fx + fw, fy + fh + t, fx + fw, fy + fh + 2, C.faint, 1, 0.9);
+
+    // header
+    spaced('ESPALIER', 58, 76, 13, C.ink, 3);
+    txt('SHEET 003 / SECATEURS', 942, 72, 9, C.muted, 'right');
+    txt('BYPASS / 200 MM / TWO VIEWS AND A DETAIL', 942, 86, 8, C.muted, 'right');
+    txt('A TOOL OF THE TRADE - DRAWN AS FOUND - ALL DIMENSIONS IN MM', 58, 96, 8, C.muted);
+
+    // ================= view A: side elevation =================
+    txt('VIEW A - SIDE ELEVATION - OPEN 24 DEG', 58, 130, 9, C.ink);
+    txt('TWO MEMBERS, ONE PIN: EACH HANDLE IS THE OTHER END OF A BLADE.', 58, 144, 8, C.muted);
+
+    // member axes: the hook is the lower blade, the cutting blade the upper one
+    var angHook = 12, angBlade = -12;
+    var midHook = function (s) { return s > 16 ? -(s - 16) * 0.10 : 0; };
+    var midBlade = function () { return 0; };
+
+    // dimensions above the tool, taken from the drawn extents
+    var buttA = axisPoint(angHook, -140, 0);
+    var tipB = axisPoint(angBlade, 60, 0);
+    line(buttA[0], buttA[1], buttA[0], 196, C.faint, 0.8, 0.8);
+    line(tipB[0], tipB[1], tipB[0], 196, C.faint, 0.8, 0.8);
+    line(buttA[0], 200, tipB[0], 200, C.ink, 0.9, 0.75);
+    line(buttA[0], 196, buttA[0], 204, C.ink, 0.9, 0.75);
+    line(tipB[0], 196, tipB[0], 204, C.ink, 0.9, 0.75);
+    txt('200', (buttA[0] + tipB[0]) / 2, 196, 7, C.ink, 'center');
+
+    line(buttA[0], 220, tipB[0], 220, C.ink, 0.7, 0.55);
+    line(PX, 214, PX, 226, C.ink, 0.7, 0.55);
+    line(buttA[0], 216, buttA[0], 224, C.ink, 0.7, 0.55);
+    line(tipB[0], 216, tipB[0], 224, C.ink, 0.7, 0.55);
+    txt('140', (buttA[0] + PX) / 2, 216, 7, C.muted, 'center');
+    txt('60', (PX + tipB[0]) / 2, 216, 7, C.muted, 'center');
+
+    // member 1: the hook, lower blade, upper handle
+
+    drawHandle(angHook, midHook, C.red, rng);
+    drawMember(angHook, HOOK, midHook, C.steel);
+
+    // sap groove on the hook's upper face, dried green-brown
+    var g1 = [], g2 = [], s, w;
+    for (i = 0; i <= 16; i++) {
+      s = 14 + (48 - 14) * (i / 16);
+      w = halfWidth(HOOK, s);
+      g1.push(axisPoint(angHook, s, midHook(s) + w - 1.3));
+      g2.push(axisPoint(angHook, s, midHook(s) + w - 3.1));
+    }
+    for (i = 0; i < g1.length - 1; i++) {
+      line(g1[i][0], g1[i][1], g1[i + 1][0], g1[i + 1][1], C.sap, 2.6, 0.85);
+      line(g2[i][0], g2[i][1], g2[i + 1][0], g2[i + 1][1], C.sap, 0.9, 0.45);
+    }
+
+    // member 2: the cutting blade, upper blade, lower handle, in front
+    drawHandle(angBlade, midBlade, C.red, rng);
+    drawMember(angBlade, BLADE, midBlade, C.steel);
+
+    // the sharpened edge along the blade's lower face, and its bevel
+    edgePolyline(angBlade, BLADE, midBlade, -1, 10, 60, C.steelLight, 1.3, 0.95);
+    edgePolyline(angBlade, BLADE, midBlade, -1, 10, 60, C.ink, 0.55, 0.45);
+    (function () {
+      var pts = [];
+      for (var k = 0; k <= 18; k++) {
+        var ss = 12 + (58 - 12) * (k / 18);
+        var ww = halfWidth(BLADE, ss);
+        pts.push(axisPoint(angBlade, ss, -ww + 2.2));
+      }
+      for (k = 0; k < pts.length - 1; k++) line(pts[k][0], pts[k][1], pts[k + 1][0], pts[k + 1][1], C.steelDark, 0.8, 0.55);
+    })();
+
+    // a rust bloom where the blade meets the pivot, and a few flecks
+    var rustPts = [];
+    for (i = 0; i < 9; i++) {
+      var ra = (i / 9) * Math.PI * 2;
+      rustPts.push(axisPoint(angBlade, 13 + Math.cos(ra) * 4.5, Math.sin(ra) * 6.5));
+    }
+    poly(rustPts, C.rust, 0.38);
+    for (i = 0; i < 14; i++) {
+      var rs = 10 + rng() * 22, ro = (rng() - 0.5) * 13;
+      var rp = axisPoint(angBlade, rs, ro);
+      rect(rp[0], rp[1], 1.2 + rng() * 1.6, 1, C.rust, 0.35 + rng() * 0.3);
+    }
+
+    // pivot boss over both members
+    var boss = axisPoint(0, 0, 0);
+    poly(circlePts(boss[0], boss[1], 9.2 * MM, 18), C.steelDark, 1);
+    poly(circlePts(boss[0], boss[1], 6.6 * MM, 18), C.steel, 1);
+    poly(circlePts(boss[0], boss[1], 1.7 * MM, 12), C.ink, 1);
+    line(boss[0] - 7 * MM, boss[1], boss[0] + 7 * MM, boss[1], C.steelLight, 0.7, 0.5);
+
+    // labels and leaders
+    txt('HANDLES - RED OXIDE OVER CAST ALUMINIUM, WORN', 58, 402, 7, C.label2);
+    line(276, 399, 178, 348, C.ink, 0.7, 0.45);
+    txt('CUTTING BLADE - FORGED STEEL, 60 MM', 304, 402, 7, C.label2);
+    line(362, 398, 440, 286, C.ink, 0.7, 0.45);
+    txt('PIVOT - 9.5 MM PIN', 372, 354, 7, C.label2);
+    line(372, 351, 356, 312, C.ink, 0.7, 0.45);
+    txt('COUNTER-BLADE / HOOK - SAP GROOVE', 58, 420, 7, C.label2);
+    line(252, 417, 392, 340, C.ink, 0.7, 0.45);
+
+    // ================= view B: edge from above =================
+    txt('VIEW B - EDGE FROM ABOVE - HANDLES OFFSET 14 MM IN DEPTH', 58, 462, 9, C.ink);
+    txt('THE TWO HANDLES PASS EACH OTHER; THE OPEN BLADES SPLAY IN THE PLANE.', 58, 476, 8, C.muted);
+
+    var bx = 70, by = 530;                 // plan origin, pivot at bx + 140 mm
+    var planW = function (s) {
+      if (s < 138) return 4.2;              // handle, half-width 4.2 mm
+      if (s < 146) return 4.2 + (9 - 4.2) * ((s - 138) / 8);
+      return Math.max(0.9, 9 - (s - 146) * 0.17);
+    };
+
+    // back handle, darker: it lies behind the front one
+    var backTop = [], backBot = [];
+    for (i = 0; i <= 40; i++) {
+      s = 138 * (i / 40);
+      backTop.push([bx + s * MM, by - 7.2 * MM - planW(s) * MM]);
+      backBot.push([bx + s * MM, by - 7.2 * MM + planW(s) * MM]);
+    }
+    var backPts = backTop.concat(backBot.slice().reverse());
+    poly(backPts, C.redDark, 0.55);
+    outline(backPts, C.ink, 0.7, 0.7);
+
+    // front handle, red
+    var fTop = [], fBot = [];
+    for (i = 0; i <= 40; i++) {
+      s = 138 * (i / 40);
+      fTop.push([bx + s * MM, by + 7.2 * MM - planW(s) * MM]);
+      fBot.push([bx + s * MM, by + 7.2 * MM + planW(s) * MM]);
+    }
+    var frontPts = fTop.concat(fBot.slice().reverse());
+    poly(frontPts, C.red, 0.9);
+    outline(frontPts, C.ink, 0.7, 0.8);
+
+    // the two open blades, splayed from the pivot: the hook below, the cutting blade above
+    var pbx = bx + 140 * MM;
+    function planBlade(aDeg, s1, fill) {
+      var a = aDeg * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a);
+      var len = s1 - 140, top = [], bot = [];
+      for (var k = 0; k <= 24; k++) {
+        var l = len * (k / 24);
+        var ww = 4.2 - (l / len) * 3.5;
+        top.push([pbx + (l * cs - ww * sn) * MM, by + (l * sn + ww * cs) * MM]);
+        bot.push([pbx + (l * cs + ww * sn) * MM, by + (l * sn - ww * cs) * MM]);
+      }
+      var pts = top.concat(bot.reverse());
+      poly(pts, fill, 1);
+      outline(pts, C.ink, 0.8, 0.9);
+    }
+    planBlade(12, 193, C.steelDark);
+    planBlade(-12, 200, C.steel);
+
+    // pivot boss in plan
+    poly(circlePts(pbx, by, 11.5 * MM, 18), C.steelDark, 1);
+    poly(circlePts(pbx, by, 8.2 * MM, 18), C.steel, 1);
+    poly(circlePts(pbx, by, 1.8 * MM, 12), C.ink, 1);
+
+    // centre lines
+    line(bx - 6, by - 7.2 * MM, bx + 204, by - 7.2 * MM, C.faint, 0.6, 0.55);
+    line(bx - 6, by + 7.2 * MM, bx + 204, by + 7.2 * MM, C.faint, 0.6, 0.55);
+
+    // overall dimension
+    line(bx, by + 30, bx, by + 40, C.faint, 0.7, 0.7);
+    line(bx + 200 * MM, by + 30, bx + 200 * MM, by + 40, C.faint, 0.7, 0.7);
+    line(bx, by + 36, bx + 200 * MM, by + 36, C.ink, 0.8, 0.7);
+    line(bx, by + 32, bx, by + 40, C.ink, 0.8, 0.7);
+    line(bx + 200 * MM, by + 32, bx + 200 * MM, by + 40, C.ink, 0.8, 0.7);
+    txt('200', bx + 100 * MM, by + 32, 7, C.ink, 'center');
+
+    // ================= detail C: the nick =================
+    txt('DETAIL C - THE EDGE AT THE NICK - 16:1', 580, 172, 9, C.ink);
+    txt('20 MM OF CUTTING EDGE, 38 MM FROM THE PIVOT - ROTATED TO THE SHEET', 580, 186, 8, C.muted);
+
+    // body: the blade's side face above the bevel, with a few mill marks
+    var bodyTop = 232, shoulder = 288;
+    rect(580, bodyTop, 350, shoulder - bodyTop, C.steel, 0.38);
+    for (i = 0; i < 4; i++) {
+      line(584, 246 + i * 10, 926, 244 + i * 10, C.steelDark, 0.6, 0.22);
+    }
+    line(580, bodyTop, 930, bodyTop, C.ink, 0.9, 0.8);
+    line(580, bodyTop, 580, 300, C.ink, 0.7, 0.5);
+    line(930, bodyTop, 930, 300, C.ink, 0.7, 0.5);
+
+    // the edge, with the nick at x = 715 (38 mm from the pivot in the tool)
+    var edge = [[580, 300], [696, 299], [708, 298.4], [714, 306.4], [720, 298.4], [930, 299]];
+    function edgeY(xx) {
+      for (var k = 1; k < edge.length; k++) {
+        if (xx <= edge[k][0]) {
+          var a = edge[k - 1], b = edge[k];
+          var tt = (xx - a[0]) / (b[0] - a[0]);
+          return a[1] + (b[1] - a[1]) * tt;
+        }
+      }
+      return edge[edge.length - 1][1];
+    }
+
+    // the bevel face between the shoulder and the edge
+    var bevPts = [[580, shoulder], [930, shoulder]];
+    for (i = 0; i <= 70; i++) {
+      x = 930 - (350 * (i / 70));
+      bevPts.push([x, edgeY(x)]);
+    }
+    poly(bevPts, C.steelLight, 0.95);
+    outline(bevPts, C.ink, 0.6, 0.35);
+    for (i = 0; i < 4; i++) {
+      line(600 + i * 2, shoulder + 4 + i * 2, 920, shoulder + 4 + i * 2, C.steelDark, 0.5, 0.25);
+    }
+
+    // the edge itself
+    for (i = 0; i < edge.length - 1; i++) {
+      line(edge[i][0], edge[i][1], edge[i + 1][0], edge[i + 1][1], C.ink, 1.4, 0.95);
+    }
+
+    // the nick measured
+    line(714, 298.4, 714, 306.4, C.ink, 0.7, 0.7);
+    line(710, 298.4, 718, 298.4, C.ink, 0.7, 0.7);
+    line(710, 306.4, 718, 306.4, C.ink, 0.7, 0.7);
+
+    txt('NICK 0.4 MM - FROM WIRE, NOT STONE', 580, 350, 8, C.label2);
+    line(720, 347, 714, 307, C.ink, 0.7, 0.45);
+    txt('BEVEL 22 DEG - EDGE UNDRESSED', 760, 366, 8, C.label2);
+    line(852, 363, 868, 301, C.ink, 0.7, 0.45);
+    txt('BODY - STEEL', 792, 228, 7, C.muted);
+    line(790, 231, 760, 250, C.ink, 0.6, 0.4);
+
+    // ================= notes =================
+    txt('NOTES - AS FOUND 2026-12-02', 580, 408, 9, C.ink);
+    var notes = [
+      '1  BLADE FORGED STEEL. HANDLES CAST ALUMINIUM, RED OXIDE',
+      '   PAINT, WORN TO BARE METAL AT THE GRIP.',
+      '2  NICK 0.4 MM DEEP AT 38 MM FROM THE PIVOT, FROM A WIRE.',
+      '   NOT DRESSED.',
+      '3  WHEN CLOSED THE BLADES CROSS 0.3 MM AT THE TIP: THE LAST',
+      '   6 MM OF A CUT IS BRUISED, NOT SEVERED.',
+      '4  SAP DRIED IN THE GROOVE. FOUND AT THE FOOT OF THE FIG,',
+      '   2026-12-02.',
+      '5  IT HAS CUT THE FIG TO THREE BUDS AND THE PEAR TO THE',
+      '   WIRE. THE NICK PREDATES BOTH.'
+    ];
+    for (i = 0; i < notes.length; i++) {
+      txt(notes[i], 580, 426 + i * 12, 8, C.label2);
+    }
+
+    // scale bar, 0 to 50 mm at 2:1
+    var sbx = 58, sby = 592, sbl = 50 * MM;
+    for (i = 1; i < 5; i += 2) {
+      rect(sbx + i * 10 * MM, sby - 2, 10 * MM, 4, C.ink, 0.26);
+    }
+    line(sbx, sby, sbx + sbl, sby, C.ink, 1.2, 0.9);
+    for (i = 0; i <= 5; i++) {
+      line(sbx + i * 10 * MM, sby - 4, sbx + i * 10 * MM, sby + 4, C.ink, 0.8, 0.8);
+      txt(String(i * 10), sbx + i * 10 * MM, sby + 14, 6, C.muted, 'center');
+    }
+    txt('50 MM', sbx + sbl + 8, sby + 2, 7, C.muted);
+
+    // footer
+    txt('SEED ' + SEED_TEXT, 58, 626, 8, C.label2);
+    txt('SCALE 2:1 - DETAIL 16:1 - ONE TOOL, TWO MEMBERS, ONE PIN', 942, 626, 8, C.muted, 'right');
+  }
+
+  function fit() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cvs.width = Math.round(W * dpr);
+    cvs.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  fit();
+  window.addEventListener('resize', fit);
+})();
+</script>
+</body>
+</html>
