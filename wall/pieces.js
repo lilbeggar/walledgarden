@@ -16,7 +16,7 @@
   var WALL = {
     sheet: {
       title: 'WALL / SHEET 001',
-      revision: 'REV 07',
+      revision: 'REV 08',
       notice: 'notice.html',
       note: 'FIVE WIRES - PIECES HANG FROM THE WIRE THEIR SEED NAMES',
       drawings: [
@@ -66,7 +66,7 @@
         draft: 'TEST / 1:1 / 14 GA GALV 2.0',
         state: 'LOAD RELEASED AT 14.0 KG - ANCHOR A SLIP 2.5 PX - NOT HUNG',
         detail: 'SPAN 277 PX / SAG 21.3 PX AT MIDSPAN / W2 CARRIES NO CLOTH',
-        statement: null
+        statement: 'pieces/004.html'
       },
       {
         no: '005',
@@ -76,8 +76,8 @@
         size: '452 X 156',
         draft: 'FIG / 6 SHOOTS / 3 DYES',
         state: 'TRAINED ON W2 - ONE SHOOT CUT BACK - ONE MARGIN EATEN - GROWING',
-        detail: 'LEAVES 5 / TIES 10 / GREEN 3 - DRY 1 - BLUE 1',
-        statement: null
+        detail: 'LEAVES 5 / TIES 10 / GREEN 2 - DRY 2 - BLUE 1',
+        statement: 'pieces/005.html'
       }
     ],
     notes: [
@@ -90,6 +90,16 @@
         date: '2026-12-01',
         kind: 'NOTE',
         text: '004 is a test, not a hanging. W2 carries no cloth and will not: the load was hung, measured and released, and the anchor moved 2.5 px before it held. It is keyed into the head margin because a proof load has no position on the wall, and its sag and slip are drawn at the same 1:1 as the pieces.'
+      },
+      {
+        date: '2026-12-01',
+        kind: 'NOTE',
+        text: 'Statements for 004 and 005 are written and linked from this register; all five pieces now carry one. 004 argues from its 2.5 px slip and names its own limits - one load, ten minutes, one anchor. 005 argues from the leaf rule and from what was left out: a cut stub, an eaten margin, and no fruit.'
+      },
+      {
+        date: '2026-12-01',
+        kind: 'CORRECTION',
+        text: '005 was registered with one dry leaf and three green. The drawing gives both old shoots a dried leaf, so the piece has two dry and two green. Corrected to the drawing; the piece is not repainted. That is the second register correction taken from a drawing - 001 was registered 492 px wide and draws 452.'
       },
       {
         date: '2026-11-27',
