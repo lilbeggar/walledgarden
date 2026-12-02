@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walled Garden &mdash; A fan, trained</title>
+<!--
+  /after/fan/ - the annex's first playable. A fan-trained fig on W2: seven seasons,
+  five tie-marks, one plant that grows for the light. Cut a shoot and it answers with
+  two buds; tie it to a rib and it holds that line. Nothing is imposed once.
+  Plain file, one seed, no dependencies, no network.
+-->
+<style>
+  html, body { margin: 0; padding: 0; background: #b9b3a2; }
+  body { min-height: 100vh; display: flex; justify-content: center; padding: 34px 0 70px; }
+  .card {
+    width: min(1180px, calc(100vw - 40px));
+    background: #e4dfd0;
+    color: #2b2823;
+    padding: 30px 34px 34px;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.18), 0 16px 44px rgba(0,0,0,.13);
+    font: 400 15px/1.7 Georgia, "Times New Roman", serif;
+  }
+  .top { border-top: 6px double #2b2823; padding-top: 14px; display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
+  .mark { font: 400 12px/1.4 "Courier New", ui-monospace, monospace; letter-spacing: .3em; text-transform: uppercase; }
+  .back { font: 400 10px/1.7 "Courier New", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: #3b372e; }
+  a { color: #2b2823; text-decoration: none; border-bottom: 1px solid #8b8474; }
+  h1 { font: 400 26px/1.25 Georgia, serif; margin: 26px 0 6px; }
+  .sub { font: 400 10px/1.8 "Courier New", ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; color: #5f594c; margin-bottom: 16px; }
+  canvas { display: block; width: 100%; height: auto; background: #cdbba6; box-shadow: 0 0 0 1px rgba(0,0,0,.16); touch-action: manipulation; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; margin: 12px 0 0; }
+  .state { font: 400 10px/1.8 "Courier New", ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; color: #3b372e; }
+  .state .sep { color: #8b8474; padding: 0 10px; }
+  .state .low { color: #8a4b2f; }
+  .acts { display: flex; gap: 10px; }
+  button {
+    font: 400 10px/1 "Courier New", ui-monospace, monospace;
+    letter-spacing: .18em; text-transform: uppercase;
+    color: #2b2823; background: transparent; border: 1px solid #2b2823;
+    padding: 11px 15px; cursor: pointer;
+  }
+  button:hover:not(:disabled) { background: #2b2823; color: #e4dfd0; }
+  button:focus-visible { outline: 2px solid #8a4b2f; outline-offset: 3px; }
+  button:disabled { opacity: .3; cursor: default; }
+  .hint { font: 400 10px/1.9 "Courier New", ui-monospace, monospace; letter-spacing: .07em; color: #5f594c; margin: 9px 0 0; min-height: 2.6em; }
+  .rule { margin: 20px 0 0; padding-top: 14px; border-top: 1px solid #a49b86; font-size: 14px; max-width: 78ch; }
+  .rule p { margin: 0 0 10px; }
+  .foot { margin-top: 22px; padding-top: 12px; border-top: 3px double #2b2823; font: 400 9px/1.9 "Courier New", ui-monospace, monospace; letter-spacing: .08em; color: #5f594c; }
+  .foot code { font: inherit; color: #3b372e; }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="top">
+    <div class="mark">After &mdash; a playable</div>
+    <div class="back"><a href="../index.html">back to after</a> &nbsp;&middot;&nbsp; <a href="../../plan/index.html">the plan</a></div>
+  </div>
+
+  <h1>A fan, trained</h1>
+  <p class="sub">Seven seasons &middot; five ties &middot; the fig against the wall</p>
+
+  <canvas id="c" width="1100" height="720" role="img"
+    aria-label="A training wall drawn in code, with one young fig at its foot and five chalk marks fixed along the ribs of a fan. The fig grows toward the light; the player cuts shoots and ties them to the marks."></canvas>
+
+  <div class="bar">
+    <div class="state">
+      <span id="season">SEASON 1 / 7</span><span class="sep">&middot;</span>
+      <span id="vigour">VIGOUR 7</span><span class="sep">&middot;</span>
+      <span id="marks">MARKS 0 / 5</span>
+    </div>
+    <div class="acts">
+      <button id="grow" type="button">Grow a season</button>
+      <button id="again" type="button">Start again</button>
+    </div>
+  </div>
+
+  <p class="hint" id="hint">Click a growing tip, then one of the five marks, to tie it there. Click any other part of a shoot to cut it back.</p>
+
+  <div class="rule">
+    <p>The fig grows for the light, not for the drawing. Every cut costs it a point of vigour and wakes
+    two buds where there was one; every tie holds a shoot to a rib, and the shoot keeps growing along
+    it. Prune the tip above a tie and the tie holds. Prune below it and the mark comes free.</p>
+    <p>Fill all five marks before the seventh season is out. If vigour reaches zero the fig is
+    exhausted and the wall wins.</p>
+  </div>
+
+  <div class="foot">
+    Seed <code>2026-12-02T08:08/fan-trained</code> &mdash; the same string gives the same fig and the
+    same seven seasons, pixel for pixel. Keys: <code>space</code> grows a season, <code>r</code>
+    starts again. Canvas and CSS, no frameworks, no build step, no network; the page opens from disk.
+    Return to <a href="../index.html">after</a>, the <a href="../../wall/index.html">wall</a>, or the
+    <a href="../../plan/index.html">plan</a>.
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var SEED = '2026-12-02T08:08/fan-trained';
+  var W = 1100, H = 720;
+  var WALL = { x0: 50, y0: 40, x1: 1050, y1: 680 };
+  var BASE = { x: 550, y: 618 };
+  var SEASONS = 7, START_VIGOUR = 7;
+  var GROW = 26;            // one internode, two per season
+  var TIE_REACH = 160;      // how far a tip can be bent to a mark
+  var MARKS_AT = 265;       // distance from the base along each rib
+  var RIB_LEN = 330;
+
+  // ---------------------------------------------------------------- utilities
+  function hash32(s) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+  function mulberry32(a) {
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function bendTo(d, target, k) {
+    var diff = Math.atan2(Math.sin(target - d), Math.cos(target - d));
+    return d + diff * k;
+  }
+  function dist(ax, ay, bx, by) { return Math.hypot(ax - bx, ay - by); }
+
+  var cvs = document.getElementById('c');
+  var g = cvs.getContext('2d');
+  var rng = mulberry32(hash32(SEED));
+  var wallRng = mulberry32(hash32(SEED + '/wall'));
+
+  // five ribs of the fan, measured from the vertical: -60, -30, 0, 30, 60
+  var RIBS = [-60, -30, 0, 30, 60].map(function (deg) {
+    var a = deg * Math.PI / 180;
+    return {
+      deg: deg,
+      a: a,
+      ex: BASE.x + Math.sin(a) * RIB_LEN,
+      ey: BASE.y - Math.cos(a) * RIB_LEN,
+      mx: BASE.x + Math.sin(a) * MARKS_AT,
+      my: BASE.y - Math.cos(a) * MARKS_AT
+    };
+  });
+
+  // ---------------------------------------------------------------- the leaf
+  var FIG_PROFILE = [
+    [0.00, 0.10], [0.05, 0.40], [0.13, 0.56], [0.21, 0.34], [0.31, 0.70],
+    [0.43, 0.42], [0.56, 0.60], [0.69, 0.28], [0.84, 0.24], [1.00, 0.00]
+  ];
+  var leafCache = {};
+
+  function profileAt(u) {
+    var P = FIG_PROFILE, m = P.length - 1;
+    var x = u * m, j = Math.min(m - 1, Math.floor(x)), s = x - j;
+    var p0 = P[Math.max(0, j - 1)], p1 = P[j], p2 = P[Math.min(m, j + 1)], p3 = P[Math.min(m, j + 2)];
+    function cr(a, b, c, d) {
+      return 0.5 * ((2 * b) + (-a + c) * s + (2 * a - 5 * b + 4 * c - d) * s * s +
+        (-a + 3 * b - 3 * c + d) * s * s * s);
+    }
+    return [cr(p0[0], p1[0], p2[0], p3[0]), cr(p0[1], p1[1], p2[1], p3[1])];
+  }
+
+  function blade(len, wid) {
+    var key = len.toFixed(1) + 'x' + wid.toFixed(1);
+    if (leafCache[key]) return leafCache[key];
+    var N = 24, i, prof, t, f, pts = [];
+    var dn = [], up = [];
+    for (i = 0; i <= N; i++) {
+      prof = profileAt(i / N);
+      t = prof[0]; f = prof[1];
+      dn.push([t * len, -f * wid]);
+      up.push([t * len, f * wid]);
+    }
+    for (i = 0; i <= N; i++) pts.push(dn[i]);
+    for (i = N; i >= 0; i--) pts.push(up[i]);
+    var veins = [[[0.03 * len, 0], [0.96 * len, 0]]];
+    var lobes = [[0.13, 0.56], [0.31, 0.70], [0.56, 0.60], [0.84, 0.24]];
+    for (i = 0; i < lobes.length; i++) {
+      veins.push([[0.04 * len, 0], [lobes[i][0] * len, lobes[i][1] * wid * 0.85]]);
+      veins.push([[0.04 * len, 0], [lobes[i][0] * len, -lobes[i][1] * wid * 0.85]]);
+    }
+    leafCache[key] = { pts: pts, veins: veins };
+    return leafCache[key];
+  }
+
+  function drawLeaf(bx, by, len, wid, ang, fill, dry) {
+    var cs = Math.cos(ang), sn = Math.sin(ang), lf = blade(len, wid), i;
+    function toC(p) { return [bx + p[0] * cs - p[1] * sn, by + p[0] * sn + p[1] * cs]; }
+    var pts = lf.pts.map(toC);
+    g.save();
+    g.beginPath();
+    g.moveTo(pts[0][0], pts[0][1]);
+    for (i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+    g.closePath();
+    g.fillStyle = fill;
+    g.globalAlpha = dry ? 0.62 : 0.92;
+    g.fill();
+    g.strokeStyle = dry ? '#7a6242' : '#3f4f2c';
+    g.lineWidth = 0.9;
+    g.globalAlpha = dry ? 0.45 : 0.55;
+    g.stroke();
+    g.globalAlpha = dry ? 0.32 : 0.34;
+    g.strokeStyle = dry ? '#6c5539' : '#33421f';
+    g.lineWidth = 0.7;
+    for (i = 0; i < lf.veins.length; i++) {
+      var v0 = toC(lf.veins[i][0]), v1 = toC(lf.veins[i][1]);
+      g.beginPath(); g.moveTo(v0[0], v0[1]); g.lineTo(v1[0], v1[1]); g.stroke();
+    }
+    g.restore();
+  }
+
+  // ---------------------------------------------------------------- drawing bits
+  function line(x1, y1, x2, y2, col, w, alpha) {
+    g.save();
+    if (alpha !== undefined) g.globalAlpha = alpha;
+    g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    g.restore();
+  }
+  function txt(s, x, y, size, col, spacing, align) {
+    g.save();
+    g.font = '400 ' + size + 'px "Courier New", ui-monospace, monospace';
+    g.fillStyle = col;
+    g.textBaseline = 'alphabetic';
+    if (!spacing) {
+      g.textAlign = align || 'left';
+      g.fillText(s, x, y);
+      g.restore();
+      return;
+    }
+    var widths = [], total = 0, i;
+    for (i = 0; i < s.length; i++) { widths[i] = g.measureText(s[i]).width + spacing; total += widths[i]; }
+    var cx = align === 'right' ? x - total : (align === 'center' ? x - total / 2 : x);
+    g.textAlign = 'left';
+    for (i = 0; i < s.length; i++) { g.fillText(s[i], cx, y); cx += widths[i]; }
+    g.restore();
+  }
+
+  function drawWall() {
+    // reset per draw: the brick texture must not shimmer as the game re-renders
+    wallRng = mulberry32(hash32(SEED + '/wall'));
+    g.fillStyle = '#b9b3a2'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#c8b59e'; g.fillRect(WALL.x0, WALL.y0, WALL.x1 - WALL.x0, WALL.y1 - WALL.y0);
+
+    // brick courses: a running bond, tinted by a separate rng so the game's seed is untouched
+    var bh = 30, bw = 78, row, x, y, off, tint;
+    g.strokeStyle = 'rgba(240,231,214,.55)';
+    g.lineWidth = 1.6;
+    for (row = 0, y = WALL.y0; y < WALL.y1; row++, y += bh) {
+      g.beginPath(); g.moveTo(WALL.x0, y); g.lineTo(WALL.x1, y); g.stroke();
+      off = (row % 2) ? bw / 2 : 0;
+      for (x = WALL.x0 - off; x < WALL.x1; x += bw) {
+        g.beginPath();
+        g.moveTo(Math.max(WALL.x0, x), y);
+        g.lineTo(Math.max(WALL.x0, x), Math.min(WALL.y1, y + bh));
+        g.stroke();
+        tint = 0.02 + wallRng() * 0.05;
+        g.fillStyle = 'rgba(116,86,60,' + tint.toFixed(3) + ')';
+        var bx = Math.max(WALL.x0, x + 2), by = y + 2;
+        var bw2 = Math.min(WALL.x1, x + bw - 2) - bx;
+        g.fillRect(bx, by, Math.max(0, bw2), bh - 4);
+      }
+    }
+
+    // a damp patch at the foot, and the coping
+    g.save();
+    g.globalAlpha = 0.10;
+    g.fillStyle = '#4d5a3c';
+    g.beginPath(); g.ellipse(470, 668, 300, 34, 0, 0, Math.PI * 2); g.fill();
+    g.restore();
+    g.fillStyle = '#b2a08a';
+    g.fillRect(WALL.x0, WALL.y0, WALL.x1 - WALL.x0, 16);
+    line(WALL.x0, WALL.y0 + 16, WALL.x1, WALL.y0 + 16, 'rgba(59,47,35,.45)', 1.4);
+    line(WALL.x0, WALL.y0, WALL.x0, WALL.y1, 'rgba(59,47,35,.35)', 1.4);
+    line(WALL.x1, WALL.y0, WALL.x1, WALL.y1, 'rgba(59,47,35,.35)', 1.4);
+    line(WALL.x0, WALL.y1, WALL.x1, WALL.y1, 'rgba(59,47,35,.45)', 1.6);
+
+    // brick speckle
+    for (var i = 0; i < 320; i++) {
+      var sx = WALL.x0 + wallRng() * (WALL.x1 - WALL.x0);
+      var sy = WALL.y0 + wallRng() * (WALL.y1 - WALL.y0);
+      g.fillStyle = 'rgba(90,68,48,' + (0.04 + wallRng() * 0.06).toFixed(3) + ')';
+      g.fillRect(sx, sy, 1.4, 1.4);
+    }
+
+    txt('TRAINING WALL \u00b7 W2', WALL.x0 + 18, WALL.y1 - 18, 10, 'rgba(50,39,30,.62)', 2.2);
+    var seedText = 'SEED ' + SEED;
+    txt(seedText, WALL.x1 - 18, WALL.y1 - 18, 8, 'rgba(50,39,30,.48)', 1.1, 'right');
+  }
+
+  function drawGuide() {
+    var i;
+    g.save();
+    g.setLineDash([5, 7]);
+    g.strokeStyle = 'rgba(245,237,222,.62)';
+    g.lineWidth = 1.2;
+    for (i = 0; i < RIBS.length; i++) {
+      g.beginPath();
+      g.moveTo(BASE.x, BASE.y);
+      g.lineTo(RIBS[i].ex, RIBS[i].ey);
+      g.stroke();
+    }
+    g.beginPath();
+    g.arc(BASE.x, BASE.y, RIB_LEN, -Math.PI / 2 - Math.PI / 3, -Math.PI / 2 + Math.PI / 3);
+    g.stroke();
+    g.restore();
+
+    // the chalk line at the foot of the fan
+    line(BASE.x - 46, BASE.y + 5, BASE.x + 46, BASE.y + 5, 'rgba(245,237,222,.5)', 1.2);
+  }
+
+  function drawMarks() {
+    var i, m;
+    for (i = 0; i < marks.length; i++) {
+      m = marks[i];
+      if (m.filled) {
+        // the tie: a blue cord over the stem, and a small knot
+        g.save();
+        g.translate(m.x, m.y);
+        g.rotate(RIBS[i].a);
+        g.strokeStyle = '#3f5f86';
+        g.lineWidth = 2.4;
+        g.beginPath(); g.moveTo(-9, -9); g.lineTo(9, 9); g.stroke();
+        g.beginPath(); g.moveTo(-9, 9); g.lineTo(9, -9); g.stroke();
+        g.fillStyle = '#3f5f86';
+        g.beginPath(); g.arc(0, 0, 2.4, 0, Math.PI * 2); g.fill();
+        g.restore();
+        // a faint ring still shows the mark was met
+        g.save();
+        g.strokeStyle = 'rgba(63,95,134,.45)';
+        g.lineWidth = 1;
+        g.beginPath(); g.arc(m.x, m.y, 13, 0, Math.PI * 2); g.stroke();
+        g.restore();
+      } else {
+        g.save();
+        g.strokeStyle = 'rgba(70,58,44,.78)';
+        g.lineWidth = 1.3;
+        g.beginPath(); g.arc(m.x, m.y, 9, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.moveTo(m.x - 13, m.y); g.lineTo(m.x - 9, m.y); g.stroke();
+        g.beginPath(); g.moveTo(m.x + 9, m.y); g.lineTo(m.x + 13, m.y); g.stroke();
+        g.beginPath(); g.moveTo(m.x, m.y - 13); g.lineTo(m.x, m.y - 9); g.stroke();
+        g.beginPath(); g.moveTo(m.x, m.y + 9); g.lineTo(m.x, m.y + 13); g.stroke();
+        g.restore();
+      }
+    }
+  }
+
+  function growStatus() {
+    return grown >= SEASONS;
+  }
+
+  function drawShoots() {
+    var i, s, j, p, q, ang, len, col, dry, lx, ly;
+
+    // leaves first, so stems sit on top
+    for (i = 0; i < shoots.length; i++) {
+      s = shoots[i];
+      dry = !s.alive;
+      for (j = 2; j < s.pts.length; j += 2) {
+        p = s.pts[j]; q = s.pts[j - 1];
+        ang = Math.atan2(p[1] - q[1], p[0] - q[0]) + (j % 4 === 0 ? -0.95 : 0.95);
+        len = 27 + (j * 7) % 11;
+        col = dry ? '#8a7a4a' : (s.tied ? '#4a6b3e' : '#547140');
+        drawLeaf(p[0], p[1], len, len * 0.70, ang, col, dry);
+      }
+      // a young tip gets a small leaf as well
+      if (s.alive && s.pts.length >= 2) {
+        p = s.pts[s.pts.length - 1];
+        q = s.pts[s.pts.length - 2];
+        ang = Math.atan2(p[1] - q[1], p[0] - q[0]);
+        drawLeaf(p[0], p[1], 20, 14, ang + 0.35, '#5d7a45', false);
+      }
+    }
+
+    // stems, tapering from the base outward
+    for (i = 0; i < shoots.length; i++) {
+      s = shoots[i];
+      for (j = 0; j < s.pts.length - 1; j++) {
+        p = s.pts[j]; q = s.pts[j + 1];
+        var f = 1 - j / Math.max(8, s.pts.length);
+        line(p[0], p[1], q[0], q[1], s.alive ? '#5c4a2e' : '#8b7a5a', 1.1 + 2.0 * f, 1);
+      }
+      // cut surface
+      if (!s.alive && s.cut) {
+        p = s.pts[s.pts.length - 1];
+        line(p[0] - 4, p[1] - 3, p[0] + 4, p[1] + 3, '#3b2f23', 1.4, 1);
+      }
+      // growing tip
+      if (s.alive) {
+        p = s.pts[s.pts.length - 1];
+        g.save();
+        g.fillStyle = '#3d5228';
+        g.beginPath(); g.arc(p[0], p[1], 2.2, 0, Math.PI * 2); g.fill();
+        g.restore();
+      }
+    }
+  }
+
+  function drawSelection() {
+    if (!selected || !selected.alive) return;
+    var i, m, tip = selected.pts[selected.pts.length - 1];
+    g.save();
+    g.strokeStyle = '#8a4b2f';
+    g.lineWidth = 1.6;
+    g.setLineDash([3, 4]);
+    for (i = 0; i < marks.length; i++) {
+      m = marks[i];
+      if (m.filled) continue;
+      if (dist(tip[0], tip[1], m.x, m.y) <= TIE_REACH) {
+        g.beginPath(); g.moveTo(tip[0], tip[1]); g.lineTo(m.x, m.y); g.stroke();
+        g.beginPath(); g.arc(m.x, m.y, 14, 0, Math.PI * 2); g.stroke();
+      }
+    }
+    g.setLineDash([]);
+    g.beginPath(); g.arc(tip[0], tip[1], 15, 0, Math.PI * 2); g.stroke();
+    g.restore();
+  }
+
+  function draw() {
+    drawWall();
+    drawGuide();
+    drawShoots();
+    drawMarks();
+    drawSelection();
+
+    // the fig's own label, stuck at the foot
+    txt('FIG, TRAINED / W2', BASE.x - 46, BASE.y + 24, 8, 'rgba(50,39,30,.62)', 1.2);
+  }
+
+  // ---------------------------------------------------------------- the game
+  var shoots, marks, grown, vigour, over, selected, message, verdict;
+
+  function newShoot(x, y, ang) {
+    return {
+      pts: [[x, y], [x + Math.cos(ang) * 24, y + Math.sin(ang) * 24]],
+      dir: ang, alive: true, tied: false, cut: false
+    };
+  }
+
+  function init() {
+    rng = mulberry32(hash32(SEED));
+    grown = 0; vigour = START_VIGOUR; over = false; selected = null;
+    verdict = '';
+    message = 'Click a growing tip, then one of the five marks, to tie it there. Click any other part of a shoot to cut it back.';
+    shoots = [
+      newShoot(BASE.x, BASE.y, -Math.PI / 2),
+      newShoot(BASE.x - 2, BASE.y - 1, -Math.PI / 2 - 0.61),
+      newShoot(BASE.x + 2, BASE.y - 1, -Math.PI / 2 + 0.61)
+    ];
+    marks = RIBS.map(function (r, i) {
+      return { x: r.mx, y: r.my, filled: false, sh: null, idx: -1, i: i };
+    });
+    render();
+  }
+
+  function growSeason() {
+    if (over) return;
+    if (grown >= SEASONS) { finish(); return; }
+    grown++;
+    var i, k, s, last, nx, ny, d;
+    for (i = 0; i < shoots.length; i++) {
+      s = shoots[i];
+      if (!s.alive) continue;
+      for (k = 0; k < 2; k++) {
+        d = s.dir;
+        if (!s.tied) d = bendTo(d, -Math.PI / 2, 0.055) + (rng() - 0.5) * 0.03;
+        last = s.pts[s.pts.length - 1];
+        nx = last[0] + Math.cos(d) * GROW;
+        ny = last[1] + Math.sin(d) * GROW;
+        if (nx < WALL.x0 + 18 || nx > WALL.x1 - 18 || ny < WALL.y0 + 18 || ny > WALL.y1 - 12) {
+          s.alive = false; s.wentOut = true; break;
+        }
+        s.dir = d;
+        s.pts.push([nx, ny]);
+      }
+    }
+    if (grown >= SEASONS) finish();
+    render();
+  }
+
+  function tipOf(s) { return s.pts[s.pts.length - 1]; }
+
+  function clearMark(m) {
+    m.filled = false; m.sh = null; m.idx = -1;
+  }
+
+  function tie(sh, m) {
+    if (!sh || !sh.alive || m.filled) return false;
+    var tip = tipOf(sh);
+    if (dist(tip[0], tip[1], m.x, m.y) > TIE_REACH) return false;
+    sh.tied = true;
+    sh.dir = Math.atan2(m.y - BASE.y, m.x - BASE.x);
+    // snap the tip to the mark; it becomes a node the shoot grows on from
+    var n = sh.pts.length;
+    if (n >= 3) {
+      sh.pts[n - 2] = [m.x - Math.cos(sh.dir) * 20, m.y - Math.sin(sh.dir) * 20];
+    }
+    sh.pts[n - 1] = [m.x, m.y];
+    m.filled = true; m.sh = sh; m.idx = n - 1;
+    message = 'Tied. The shoot holds that rib now, and will keep growing along it. Prune above the tie and the tie stays.';
+    return true;
+  }
+
+  function segHit(p) {
+    var best = null, i, j, s, a, b, vx, vy, l2, t, x, y, d;
+    for (i = 0; i < shoots.length; i++) {
+      s = shoots[i];
+      if (!s.alive) continue;
+      for (j = 0; j < s.pts.length - 1; j++) {
+        a = s.pts[j]; b = s.pts[j + 1];
+        vx = b[0] - a[0]; vy = b[1] - a[1];
+        l2 = vx * vx + vy * vy;
+        t = l2 ? ((p.x - a[0]) * vx + (p.y - a[1]) * vy) / l2 : 0;
+        t = Math.max(0, Math.min(1, t));
+        x = a[0] + vx * t; y = a[1] + vy * t;
+        d = dist(p.x, p.y, x, y);
+        if (d < 12 && (!best || d < best.d)) {
+          best = { s: s, i: j, d: d, x: x, y: y, t: t, ang: Math.atan2(vy, vx) };
+        }
+      }
+    }
+    return best;
+  }
+
+  function cutAt(p) {
+    if (over) return false;
+    var hit = segHit(p);
+    if (!hit) { message = 'Nothing there. Click on a shoot to cut it, or on a tip to take hold of it.'; return false; }
+    if (dist(hit.x, hit.y, hit.s.pts[0][0], hit.s.pts[0][1]) < 16) {
+      message = 'Too low. Leave the crown alone and cut a little higher.';
+      return false;
+    }
+    var s = hit.s;
+    // keep the points before the cut and the cut point itself
+    var keep = s.pts.slice(0, hit.i + 1);
+    keep.push([hit.x, hit.y]);
+    s.pts = keep;
+    s.alive = false; s.cut = true;
+    // a tie above the cut comes away with it; a tie below stays on the stub
+    for (var i = 0; i < marks.length; i++) {
+      if (marks[i].sh === s && marks[i].idx > hit.i) clearMark(marks[i]);
+    }
+    // two buds break at the cut
+    var a1 = hit.ang - 0.85, a2 = hit.ang + 0.85;
+    shoots.push(newShoot(hit.x, hit.y, a1));
+    shoots.push(newShoot(hit.x, hit.y, a2));
+    vigour--;
+    if (vigour <= 0) {
+      over = true;
+      verdict = 'The fig is exhausted. Seven cuts is more than it had to give; the wall keeps its shape.';
+      message = verdict;
+    } else {
+      message = 'Cut. Two buds break below the cut, and the fig spends a point of vigour.';
+    }
+    if (selected === s) selected = null;
+    return true;
+  }
+
+  function finish() {
+    over = true;
+    selected = null;
+    var n = 0, i;
+    for (i = 0; i < marks.length; i++) if (marks[i].filled) n++;
+    if (n === 5) verdict = 'The fan holds. Five ties, one shape, and the fig still growing at its edges.';
+    else if (n === 4) verdict = 'Four of five. The shape is nearly there; the fig kept a corner of its own.';
+    else if (n === 3) verdict = 'Three of five. Partly trained - a fan begun, not a fan held.';
+    else if (n === 2) verdict = 'Two of five. The fig outgrew the hand this year.';
+    else if (n === 1) verdict = 'One of five. The wall is almost bare and the fig has its own mind.';
+    else verdict = 'No ties. The fig grew for the light and the marks stayed chalk.';
+    message = verdict;
+  }
+
+  // ---------------------------------------------------------------- status and input
+  var elSeason = document.getElementById('season');
+  var elVigour = document.getElementById('vigour');
+  var elMarks = document.getElementById('marks');
+  var elHint = document.getElementById('hint');
+  var btnGrow = document.getElementById('grow');
+  var btnAgain = document.getElementById('again');
+
+  function render() {
+    draw();
+    var n = 0, i;
+    for (i = 0; i < marks.length; i++) if (marks[i].filled) n++;
+    elSeason.textContent = 'SEASON ' + Math.min(SEASONS, grown + 1) + ' / ' + SEASONS;
+    elVigour.textContent = 'VIGOUR ' + Math.max(0, vigour);
+    elVigour.className = vigour <= 2 ? 'low' : '';
+    elMarks.textContent = 'MARKS ' + n + ' / 5';
+    elHint.textContent = message;
+    btnGrow.disabled = over;
+    cvs.setAttribute('aria-label',
+      'A training wall with a young fig at its foot. Season ' + Math.min(SEASONS, grown + 1) +
+      ' of ' + SEASONS + ', vigour ' + Math.max(0, vigour) + ', ' + n + ' of 5 marks tied.' +
+      (over ? ' ' + verdict : ''));
+  }
+
+  function hitTip(p) {
+    var best = null, i, s, t, d;
+    for (i = 0; i < shoots.length; i++) {
+      s = shoots[i];
+      if (!s.alive) continue;
+      t = tipOf(s);
+      d = dist(p.x, p.y, t[0], t[1]);
+      if (d < 18 && (!best || d < best.d)) best = { s: s, d: d };
+    }
+    return best;
+  }
+
+  function nearMark(p, r) {
+    var best = null, i, m, d;
+    for (i = 0; i < marks.length; i++) {
+      m = marks[i];
+      if (m.filled) continue;
+      d = dist(p.x, p.y, m.x, m.y);
+      if (d < r && (!best || d < best.d)) best = { m: m, d: d };
+    }
+    return best;
+  }
+
+  function canvasPos(e) {
+    var r = cvs.getBoundingClientRect();
+    return {
+      x: (e.clientX - r.left) * (W / r.width),
+      y: (e.clientY - r.top) * (H / r.height)
+    };
+  }
+
+  cvs.addEventListener('pointerdown', function (e) {
+    if (over) return;
+    var p = canvasPos(e);
+    if (selected) {
+      var nm = nearMark(p, 30);
+      if (nm) {
+        if (tie(selected, nm.m)) { selected = null; render(); return; }
+        message = 'That mark is out of reach of this tip. Let the shoot grow closer, or take another tip.';
+        selected = null; render(); return;
+      }
+      selected = null; render(); return;
+    }
+    var tip = hitTip(p);
+    if (tip) {
+      selected = tip.s;
+      message = 'Taken hold. Now click one of the marks the dashed lines reach.';
+      render();
+      return;
+    }
+    var cut = cutAt(p);
+    render();
+  });
+
+  cvs.addEventListener('pointermove', function (e) {
+    if (over) { cvs.style.cursor = 'default'; return; }
+    var p = canvasPos(e);
+    if (selected) { cvs.style.cursor = nearMark(p, 30) ? 'pointer' : 'default'; return; }
+    cvs.style.cursor = (hitTip(p) || segHit(p)) ? 'pointer' : 'default';
+  });
+
+  btnGrow.addEventListener('click', function () { growSeason(); });
+  btnAgain.addEventListener('click', function () { init(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.target && e.target.tagName === 'BUTTON') return;
+    if (e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); growSeason(); }
+    if (e.key === 'r' || e.key === 'R') { e.preventDefault(); init(); }
+  });
+
+  // A small test surface. Not used by the page itself.
+  window.FAN = {
+    state: function () {
+      return {
+        grown: grown, vigour: vigour, over: over, verdict: verdict,
+        marks: marks.map(function (m) { return { x: m.x, y: m.y, filled: m.filled }; }),
+        shoots: shoots.map(function (s, i) {
+          return { i: i, alive: s.alive, tied: s.tied, pts: s.pts.map(function (p) { return p.slice(); }) };
+        })
+      };
+    },
+    grow: growSeason,
+    cut: function (x, y) { var r = cutAt({ x: x, y: y }); render(); return r; },
+    tie: function (si, mi) { var r = tie(shoots[si], marks[mi]); selected = null; render(); return r; },
+    restart: init
+  };
+
+  init();
+})();
+</script>
+</body>
+</html>
