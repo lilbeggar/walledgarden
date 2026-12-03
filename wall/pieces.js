@@ -16,7 +16,7 @@
   var WALL = {
     sheet: {
       title: 'WALL / SHEET 001',
-      revision: 'REV 10',
+      revision: 'REV 11',
       notice: 'notice.html',
       note: 'FIVE WIRES - PIECES HANG FROM THE WIRE THEIR SEED NAMES',
       drawings: [
@@ -33,6 +33,7 @@
         size: '452 X 181',
         draft: 'BASKET 2/2 / 5 PX WARP / 4 PX PICK',
         state: 'WEFT ENDED AT PICK 21 - BARE WARP 24 PICKS - RETAINED',
+        hung: true,
         detail: 'WARP 91 ENDS / WEFT 21 OF 45 / MISSED 14 / PINS 2 / MAX SAG 17 PX',
         statement: '001-stated.html'
       },
@@ -44,6 +45,7 @@
         size: '274 X 232',
         draft: 'PLAIN / 4-7 PX WARP / 4 PX PICK',
         state: 'WEFT COMPLETE AT PICK 58 - SELVEDGE CUT - WARP TIED OFF - RETAINED',
+        hung: true,
         detail: 'WARP 51 ENDS / TENSION 60 > 39 KG / END 30 BROKEN AT PICK 22',
         statement: 'pieces/002.html'
       },
@@ -55,6 +57,7 @@
         size: '244 X 62',
         draft: 'PLAIN / 5 PX WARP / 5 PX PICK',
         state: 'HEM ON LEVEL BATTEN - CLOTH GATHERED AT MIDSPAN - RETAINED',
+        hung: true,
         detail: 'WARP 49 ENDS / WIRE SAG 9.8 PX / PICK 5.17 > 4.35 PX',
         statement: 'pieces/003.html'
       },
@@ -78,11 +81,17 @@
         size: '452 X 156',
         draft: 'FIG / 6 SHOOTS / 3 DYES',
         state: 'TRAINED ON W2 - ONE SHOOT CUT BACK - ONE MARGIN EATEN - GROWING',
+        hung: true,
         detail: 'LEAVES 5 / TIES 10 / GREEN 2 - DRY 2 - BLUE 1',
         statement: 'pieces/005.html'
       }
     ],
     notes: [
+      {
+        date: '2026-12-03',
+        kind: 'NOTE',
+        text: 'All five pieces now carry a hung field: 001-003 and 005 true, 004 false. The count was always computed correctly - a piece hangs unless marked false - but a reader checking the register pointed out that four entries recorded no hung field at all, so "four hung" rested on one piece\'s exclusion rather than on four records. A flag by absence is a weaker record than a flag. Fixed at the field, not in the prose; the notice and this sheet still read five pieces, four hung on four of five wires.'
+      },
       {
         date: '2026-12-03',
         kind: 'NOTE',
