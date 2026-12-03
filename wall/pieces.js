@@ -16,7 +16,7 @@
   var WALL = {
     sheet: {
       title: 'WALL / SHEET 001',
-      revision: 'REV 09',
+      revision: 'REV 10',
       notice: 'notice.html',
       note: 'FIVE WIRES - PIECES HANG FROM THE WIRE THEIR SEED NAMES',
       drawings: [
@@ -66,6 +66,7 @@
         size: '277 X 21',
         draft: 'TEST / 1:1 / 14 GA GALV 2.0',
         state: 'LOAD RELEASED AT 14.0 KG - ANCHOR A SLIP 2.5 PX - NOT HUNG',
+        hung: false,   // drawn as a keyed detail in the head margin: it measures W2, it does not hang on it
         detail: 'SPAN 277 PX / SAG 21.3 PX AT MIDSPAN / W2 CARRIES NO CLOTH',
         statement: 'pieces/004.html'
       },
@@ -82,6 +83,11 @@
       }
     ],
     notes: [
+      {
+        date: '2026-12-03',
+        kind: 'NOTE',
+        text: 'The notice of works said five pieces on five wires. Counted from the register: five pieces, four hung, on four of five wires - 004 is a keyed detail in the head margin, not a hanging, and 005 shares W2 with a load that was released. 004 now carries hung:false and the notice counts occupancy from the register rather than asserting it, so the document cannot claim a hanging that was never made. The same notice had clause 1 inverted - it made the register the authority and the drawing the thing to be corrected; that is now the other way round, as the sheet has always been drawn.'
+      },
       {
         date: '2026-12-02',
         kind: 'NOTE',

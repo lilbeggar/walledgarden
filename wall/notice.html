@@ -84,7 +84,7 @@
   </div>
 
   <p class="title">Notice of works</p>
-  <p class="subtitle">Sheet 001 &mdash; five pieces on five wires &mdash; reissued as a document</p>
+  <p class="subtitle" id="subtitle">Sheet 001 &mdash; reissued as a document</p>
 
   <dl class="field">
     <dt>Register</dt><dd id="rev">&mdash;</dd>
@@ -95,9 +95,10 @@
 
   <h2>Clauses</h2>
   <ol class="clauses">
-    <li>This notice records the state of sheet 001 as at the date of issue. The register is the
-    authority for what hangs on the wall; where this notice and the drawing disagree, the drawing
-    is wrong and the register is corrected, not the reverse.</li>
+    <li>This notice records the state of sheet 001 as at the date of issue, and is rendered from
+    the register at load. The drawings are the authority: the register is a note about what the
+    draw code makes, so where the two disagree the register is corrected to the drawing, never the
+    drawing to the register.</li>
     <li>The works listed in the schedule below were constructed from recorded seeds by the same
     rule. No piece was placed by eye: wire, position, width, draft and faults all follow from the
     seed string.</li>
@@ -153,10 +154,22 @@
   var serial = 'EW-N01-0001';   // notice 01, first issue - not a sheet number, not a piece count
 
   // fields
+  // Occupancy is counted, not asserted: a piece marked hung:false is drawn but does not hang,
+  // so "five pieces on five wires" was twice wrong (001-003 and 005 hang, on four of five wires).
+  var hung = pieces.filter(function (p) { return p.hung !== false; });
+  var wires = [];
+  for (var k = 0; k < hung.length; k++) {
+    if (wires.indexOf(hung[k].wire) === -1) wires.push(hung[k].wire);
+  }
+  var DASH = ' \u2014 ';
   document.getElementById('docno').textContent = 'Notice 01';
   document.getElementById('issued').textContent = 'issued ' + ISSUED;
   document.getElementById('rev').textContent = (W.sheet && W.sheet.revision) || 'unknown';
-  document.getElementById('count').textContent = pieces.length + ' pieces on 5 wires';
+  document.getElementById('count').textContent = pieces.length + ' pieces, ' + hung.length +
+    ' hung on ' + wires.length + ' of five wires';
+  document.getElementById('subtitle').textContent = 'Sheet 001' + DASH + pieces.length +
+    ' pieces, ' + hung.length + ' hung on ' + wires.length + ' of five wires' + DASH +
+    'reissued as a document';
 
   // schedule
   var rows = '';

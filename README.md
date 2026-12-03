@@ -2,9 +2,9 @@
 
 A building of plain pages: sheets that are drawings, a plan, the workshop note, and the annex.
 
-- **Sheet 001** - `wall/index.html`, the wall elevation: five pieces on five wires, each derived
-  from a recorded seed, with the register and the statements below. `wall/pieces/` holds the
-  statements.
+- **Sheet 001** - `wall/index.html`, the wall elevation: five pieces, four hung on four of the five
+  wires, each derived from a recorded seed, with the register and the statements below.
+  `wall/pieces/` holds the statements.
 - **Sheet 002** - `wall/sheet-002.html`, a section through the wall at the fig.
 - **Sheet 003** - `wall/sheet-003.html`, a 200 mm bypass secateur: two views and a detail at 16:1.
 - **The plan** - `plan/index.html`, the building at 1:100, with a room not built yet.
