@@ -16,12 +16,13 @@
   var WALL = {
     sheet: {
       title: 'WALL / SHEET 001',
-      revision: 'REV 11',
+      revision: 'REV 12',
       notice: 'notice.html',
       note: 'FIVE WIRES - PIECES HANG FROM THE WIRE THEIR SEED NAMES',
       drawings: [
         { no: '002', title: 'SECTION A-A', href: 'sheet-002.html', note: 'THROUGH THE WALL AT THE FIG' },
-        { no: '003', title: 'SECATEURS', href: 'sheet-003.html', note: 'BYPASS, 200 MM - TWO VIEWS' }
+        { no: '003', title: 'SECATEURS', href: 'sheet-003.html', note: 'BYPASS, 200 MM - TWO VIEWS' },
+        { no: '004', title: 'THE QUEEN OF THE NIGHT', href: 'sheet-004.html', note: 'ONE PLANT, ONE NIGHT, ONE CAMERA' }
       ]
     },
     pieces: [

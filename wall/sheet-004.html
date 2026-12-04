@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espalier - Sheet 004, the queen of the night</title>
+<!--
+  SHEET 004 - THE QUEEN OF THE NIGHT
+  A night-flowering cactus in its pot: the habit drawn from a frame the greenhouse camera
+  actually recorded (2026-12-03, 09:00, mean luma 161), the flower drawn from no frame at all,
+  and the day's measured light drawn underneath both as the sheet's own argument.
+  The camera samples the mean luma of its frame every 30 minutes. From 16:30 today it read 1.
+  The flower opens after dark. So the sheet has a photograph of the plant and no photograph of
+  the flower, and says which is which.
+  Deterministic from the seed below (FNV-1a -> mulberry32). No dependencies, no build, no
+  network. Opens from file://.
+-->
+<style>
+  html, body { margin: 0; padding: 0; background: #c9c3b4; }
+  body {
+    min-height: 100vh;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 0;
+  }
+  .sheet { width: min(1000px, calc(100vw - 48px)); }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1000 / 680;
+    background: #d6d0c2;
+  }
+  .foot {
+    font: 11px/1.6 "Courier New", ui-monospace, monospace;
+    color: #4a4438;
+    padding: 12px 2px 0;
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #8b8474;
+    margin-top: 14px;
+  }
+  .foot a { color: #35312a; text-decoration: none; border-bottom: 1px dotted #a99f8c; }
+  .foot a:hover { text-decoration-color: #2f2b25; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <canvas id="sheet4" width="1000" height="680"></canvas>
+  <div class="foot">
+    <span>WALL / SHEET 004 - THE QUEEN OF THE NIGHT - 1:2</span>
+    <span><a href="index.html">back to sheet 001</a></span>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var SEED_TEXT = '2026-12-03T18:30/004';
+  var W = 1000, H = 680;
+  var MM = 0.46;                // 1:2 for the plant, one millimetre to 0.46 px
+  var MMB = 1.05;               // 1:1 for the flower
+  var CX = 290, RIM = 340;      // the pot's centre line and the top of its rim, in view A
+
+  var cvs = document.getElementById('sheet4');
+  var ctx = cvs.getContext('2d');
+
+  function hash32(s) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function mulberry32(a) {
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  var C = {
+    paper: '#d6d0c2',
+    ink: '#2f2b25',
+    muted: '#6f685a',
+    faint: '#8b8474',
+    label2: '#4a4438',
+    terracotta: '#96583e',
+    terraDark: '#6f3f2b',
+    terraLight: '#b2745a',
+    soil: '#3a3026',
+    salt: '#cfc3a8',
+    stem: '#5f7348',
+    stemDark: '#3f4c31',
+    stemOld: '#8b8a5e',
+    stemCut: '#a09a6a',
+    callus: '#c4bd94',
+    nightRose: '#c3ae96',
+    nightRoseEdge: '#7d6a58',
+    petal: '#f4efe1',
+    petalEdge: '#8a8574',
+    anther: '#ded0a4',
+    spent: '#9d8a6b',
+    spentEdge: '#6f5f47',
+    dusk: '#8a6f52',
+    wood: '#8a6a45',
+    woodDark: '#5e4630'
+  };
+
+  function line(x1, y1, x2, y2, color, width, alpha) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width || 1;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  function rect(x, y, w, h, color, alpha) {
+    ctx.fillStyle = color;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.fillRect(x, y, w, h);
+    ctx.globalAlpha = 1;
+  }
+
+  function txt(s, x, y, size, color, align) {
+    ctx.fillStyle = color;
+    ctx.font = '400 ' + size + 'px "Courier New", ui-monospace, monospace';
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(s, x, y);
+    ctx.textAlign = 'left';
+  }
+
+  function spaced(s, x, y, size, color, gap) {
+    ctx.fillStyle = color;
+    ctx.font = '400 ' + size + 'px "Courier New", ui-monospace, monospace';
+    var cx = x;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (ch === ' ') { cx += gap * 1.6; continue; }
+      ctx.fillText(ch, cx, y);
+      cx += ctx.measureText(ch).width + gap;
+    }
+  }
+
+  function poly(pts, color, alpha) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  function outline(pts, color, width, alpha) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width || 0.8;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // Catmull-Rom through hand-placed points, n samples per span
+  function smooth(pts, n) {
+    var p = [pts[0]].concat(pts, [pts[pts.length - 1]]);
+    var out = [], i, j;
+    for (i = 0; i < p.length - 3; i++) {
+      for (j = 0; j < n; j++) {
+        var t = j / n, t2 = t * t, t3 = t2 * t;
+        var x = 0.5 * ((2 * p[i + 1][0]) + (-p[i][0] + p[i + 2][0]) * t +
+          (2 * p[i][0] - 5 * p[i + 1][0] + 4 * p[i + 2][0] - p[i + 3][0]) * t2 +
+          (-p[i][0] + 3 * p[i + 1][0] - 3 * p[i + 2][0] + p[i + 3][0]) * t3);
+        var y = 0.5 * ((2 * p[i + 1][1]) + (-p[i][1] + p[i + 2][1]) * t +
+          (2 * p[i][1] - 5 * p[i + 1][1] + 4 * p[i + 2][1] - p[i + 3][1]) * t2 +
+          (-p[i][1] + 3 * p[i + 1][1] - 3 * p[i + 2][1] + p[i + 3][1]) * t3);
+        out.push([x, y]);
+      }
+    }
+    out.push(pts[pts.length - 1]);
+    return out;
+  }
+
+  // a dot as an eight-sided polygon: the sheet stubs have no arc, and at 1-2 px none is needed
+  function dot(x, y, r, color, alpha) {
+    var pts = [], i;
+    for (i = 0; i < 8; i++) {
+      var a = (i / 8) * Math.PI * 2;
+      pts.push([x + r * Math.cos(a), y + r * Math.sin(a)]);
+    }
+    poly(pts, color, alpha);
+  }
+
+  // a flat cladode: a band of varying half-width along a smoothed centreline. The upper edge
+  // is scalloped by rule, and the tip is closed with a rounded cap rather than tapered to a
+  // point - a queen of the night has blunt cladodes, and pointed ones read as an agave.
+  function cladode(origin, ctrl, w0, w1, w2, fill, edge, scallops, scale) {
+    var s = scale || MM;
+    var centre = smooth(ctrl, 12), pts = centre.map(function (p) {
+      return [origin[0] + p[0] * s, origin[1] - p[1] * s];
+    });
+    var left = [], right = [], i, n = pts.length;
+    for (i = 0; i < n; i++) {
+      var a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+      var dx = b[0] - a[0], dy = b[1] - a[1];
+      var len = Math.sqrt(dx * dx + dy * dy) || 1;
+      var t = i / (n - 1);
+      var hw = (t < 0.5 ? w0 + (w1 - w0) * (t / 0.5) : w1 + (w2 - w1) * ((t - 0.5) / 0.5)) * s;
+      var capT = 0.86;
+      if (t > capT) {
+        var u = (t - capT) / (1 - capT);
+        hw *= Math.sqrt(Math.max(0, 1 - u * u));
+      }
+      var nx = -dy / len, ny = dx / len;
+      var lobe = scallops ? 1 + 0.22 * Math.sin(t * Math.PI * 2 * scallops + 0.6) * Math.min(1, t * 3) : 1;
+      left.push([pts[i][0] + nx * hw * lobe, pts[i][1] + ny * hw * lobe]);
+      right.push([pts[i][0] - nx * hw, pts[i][1] - ny * hw]);
+    }
+    var all = left.concat(right.reverse());
+    poly(all, fill, 0.94);
+    outline(all, edge, 0.7, 0.75);
+    return pts;
+  }
+
+  // ------------------------------------------------ the pot (view A)
+  function pot(rng) {
+    var bodyTop = 350, bodyBottom = 444;
+    var topW = 66, botW = 51, rimHalf = 71;   // px: 300 mm across the body is 138 px at 1:2
+
+    // body, tapered, light on the left and shade on the right
+    var body = [[CX - topW, bodyTop], [CX + topW, bodyTop], [CX + botW, bodyBottom], [CX - botW, bodyBottom]];
+    poly(body, C.terracotta, 0.94);
+    poly([[CX + 14, bodyTop], [CX + topW, bodyTop], [CX + botW, bodyBottom], [CX + 4, bodyBottom]], C.terraDark, 0.22);
+    poly([[CX - topW, bodyTop], [CX - topW + 15, bodyTop], [CX - botW + 9, bodyBottom], [CX - botW, bodyBottom]], C.terraLight, 0.28);
+
+    // the rim: a thin lip that overhangs the body, one piece of it gone
+    rect(CX - rimHalf, RIM, rimHalf * 2, 9, C.terraDark, 0.32);
+    rect(CX - rimHalf, RIM, rimHalf * 2, 2.5, C.terraLight, 0.6);
+    var chip = [[CX - 52, RIM - 1], [CX - 34, RIM - 1], [CX - 40, RIM + 10], [CX - 49, RIM + 7]];
+    poly(chip, C.paper, 1);
+    outline(chip, C.ink, 0.7, 0.55);
+    line(CX - 55, RIM + 1, CX - 52, RIM + 7, C.ink, 0.6, 0.35);
+
+    // soil, dark, just inside the rim
+    poly([[CX - 61, RIM + 3], [CX + 61, RIM + 3], [CX + 57, RIM + 8], [CX - 57, RIM + 8]], C.soil, 0.9);
+    for (var i = 0; i < 24; i++) {
+      var sx = CX - 57 + rng() * 114;
+      rect(sx, RIM + 3 + rng() * 4, 1 + rng() * 2, 1, rng() < 0.4 ? C.salt : C.terraDark, 0.35);
+    }
+
+    // dried salts: the tide line where the water stopped
+    rect(CX - 48, RIM + 28, 96, 2.2, C.salt, 0.26);
+    rect(CX - 42, RIM + 32, 74, 1.2, C.salt, 0.15);
+
+    // the foot and its shadow
+    rect(CX - botW - 2, bodyBottom - 2, botW * 2 + 4, 4, C.terraDark, 0.55);
+    rect(CX - botW - 12, bodyBottom + 3, botW * 2 + 24, 1.2, C.ink, 0.16);
+
+    // pot diameter: 300 mm, dimensioned below
+    line(CX - 69, bodyBottom + 10, CX - 69, bodyBottom + 20, C.ink, 0.8, 0.65);
+    line(CX + 69, bodyBottom + 10, CX + 69, bodyBottom + 20, C.ink, 0.8, 0.65);
+    line(CX - 69, bodyBottom + 15, CX + 69, bodyBottom + 15, C.ink, 0.8, 0.55);
+    txt('300', CX, bodyBottom + 27, 7, C.ink, 'center');
+  }
+
+  // ------------------------------------------------ view A: the plant
+  function plant(rng) {
+    var o = [CX, RIM + 5];        // the plant's base, at the soil line
+    // Hand-placed in millimetres from the base. Three main stems fork; the two outer ones
+    // rot and tumble over the rim; one short cladode is cut back. Nothing is drawn by rule
+    // except the scalloped edge and the rounded cap.
+    var blades = [
+      { c: [[-24, 6], [-88, 48], [-146, 22], [-182, -50], [-192, -128]], w: [4, 11, 7], f: C.stemOld, s: 5 },
+      { c: [[-16, 16], [-84, 118], [-156, 166], [-212, 126], [-242, 50]], w: [5, 13, 9], f: C.stem, s: 5 },
+      { c: [[-8, 24], [-32, 156], [-52, 272], [-60, 344]], w: [5, 12, 8], f: C.stem, s: 6 },
+      { c: [[6, 28], [18, 178], [28, 296], [24, 384]], w: [6, 14, 9], f: C.stem, s: 6 },
+      { c: [[16, 22], [62, 148], [98, 258], [108, 326]], w: [5, 12, 8], f: C.stem, s: 5 },
+      { c: [[26, 14], [104, 98], [164, 110], [210, 42], [224, -36]], w: [5, 12, 8], f: C.stemOld, s: 5 },
+      { c: [[-26, 120], [-64, 190], [-92, 238]], w: [4, 10, 7], f: C.stem, s: 4 },   // forks off the left
+      { c: [[10, 22], [30, 84], [26, 140], [38, 186]], w: [4, 9, 6], f: C.stem, s: 4 }  // the young one
+    ];
+    var i, k;
+
+    // the short woody base the cladodes come off
+    poly([[o[0] - 6, o[1]], [o[0] + 6, o[1]], [o[0] + 4, o[1] - 15], [o[0] - 4, o[1] - 15]], C.wood, 0.9);
+
+    for (i = 0; i < blades.length; i++) {
+      var st = blades[i];
+      var pts = cladode(o, st.c, st.w[0], st.w[1], st.w[2], st.f, st.f === C.stemOld ? '#6b6c45' : C.stemDark, st.s);
+      for (k = 1; k < st.s; k++) {
+        var p = pts[Math.floor(pts.length * (k / (st.s + 1)))];
+        dot(p[0] + 2, p[1] - 3, 0.9, st.f === C.stemOld ? '#6b6c45' : C.stemDark, 0.45);
+      }
+      // a joint: the pinch where one cladode becomes the next
+      var j = pts[Math.floor(pts.length * 0.55)];
+      line(j[0] - 4, j[1] - 1, j[0] + 4, j[1] + 2, C.stemDark, 0.6, 0.35);
+    }
+
+    // one cladode cut back this autumn: a blunt end, the callus dry
+    var cut = cladode(o, [[2, 14], [40, 96], [58, 138]], 4, 8, 6, C.stemCut, '#7a744a', 3);
+    var tip = cut[cut.length - 1];
+    poly([[tip[0] - 3, tip[1]], [tip[0] + 2.5, tip[1] - 2], [tip[0] + 3, tip[1] + 2.5]], C.callus, 0.9);
+    outline([[tip[0] - 3, tip[1]], [tip[0] + 2.5, tip[1] - 2], [tip[0] + 3, tip[1] + 2.5]], C.ink, 0.7, 0.6);
+    txt('CUT BACK', tip[0] + 9, tip[1] - 2, 6.5, C.muted);
+    line(tip[0] + 7, tip[1] - 4, tip[0] + 3, tip[1] - 1, C.ink, 0.6, 0.4);
+
+    // the stake behind the plant, and two ties that have slipped
+    line(o[0] + 30, RIM + 6, o[0] + 38, 190, C.wood, 2.2, 0.55);
+    line(o[0] + 30, RIM + 6, o[0] + 38, 190, C.woodDark, 0.8, 0.4);
+    for (i = 0; i < 2; i++) {
+      var ty = 236 + i * 62;
+      line(o[0] + 32, ty, o[0] + 42, ty + 1.5, C.ink, 1, 0.35);
+    }
+  }
+
+  // ------------------------------------------------ view B: the night, drawn from no frame
+  // Two silhouettes and a time band. The band runs from the last frame the camera took to
+  // the first one it will take again; the flower is drawn where it happens, at 1:1.
+  function frameB(ax, ay) {
+    return function (mx, my) { return [ax + mx * MMB, ay - my * MMB]; };
+  }
+
+  function drawTrumpet(ax, ay) {
+    var f = frameB(ax, ay), i, k;
+    var outlinePts = [
+      [0, 5], [38, 6], [44, 8],
+      [58, 24], [74, 38], [88, 44],
+      [96, 28], [99, 8], [96, -12], [88, -38],
+      [72, -30], [56, -16], [44, -6],
+      [38, -5], [0, -5]
+    ];
+    // the ovary the flower rises from
+    poly([f(-4, 0), f(0, 8), f(8, 8), f(12, 2), f(12, -2), f(8, -8), f(0, -8)], '#e8dfc8', 0.95);
+    outline([f(-4, 0), f(0, 8), f(8, 8), f(12, 2), f(12, -2), f(8, -8), f(0, -8)], C.petalEdge, 0.7, 0.7);
+
+    var scr = outlinePts.map(function (p) { return f(p[0], p[1]); });
+    poly(scr, C.petal, 0.97);
+    outline(scr, C.petalEdge, 0.8, 0.85);
+
+    // the mouth's shadow, so the bell reads as a bell and not a blade
+    for (i = 0; i < 8; i++) {
+      var a1 = f(92 - i * 1.2, 30 - i * 8.4), b1 = f(84 - i * 1.2, 26 - i * 8.0);
+      line(a1[0], a1[1], b1[0], b1[1], C.petalEdge, 0.5, 0.22);
+    }
+
+    // tepal tips past the lip
+    poly([f(88, 44), f(97, 57), f(93, 45)], C.petal, 0.95);
+    outline([f(88, 44), f(97, 57), f(93, 45)], C.petalEdge, 0.6, 0.7);
+    poly([f(88, -38), f(96, -52), f(92, -40)], C.petal, 0.95);
+    outline([f(88, -38), f(96, -52), f(92, -40)], C.petalEdge, 0.6, 0.7);
+
+    // the stamens, carried past the lip
+    for (k = 0; k < 5; k++) {
+      var a2 = (-16 + k * 8) * Math.PI / 180;
+      var tip = f(64 + Math.cos(a2) * 34, Math.sin(a2) * 34);
+      var base = f(58, 2);
+      line(base[0], base[1], tip[0], tip[1], '#a49a7e', 0.55, 0.5);
+      dot(tip[0], tip[1], 1.0, C.anther, 0.95);
+    }
+    var st = f(104, 6), sb = f(58, 2);
+    line(sb[0], sb[1], st[0], st[1], '#b9ae8e', 1.0, 0.85);
+  }
+
+  function drawSpentGlyph(ax, ay) {
+    var f = frameB(ax, ay);
+    poly([f(-2, 0), f(10, -6), f(22, -14), f(30, -22), f(33, -30), f(26, -31),
+      f(14, -24), f(4, -14), f(-4, -6)], C.spent, 0.95);
+    outline([f(-2, 0), f(10, -6), f(22, -14), f(30, -22), f(33, -30), f(26, -31),
+      f(14, -24), f(4, -14), f(-4, -6)], C.spentEdge, 0.7, 0.8);
+    for (var i = 0; i < 3; i++) {
+      var a = f(26 - i * 4, -28 - i * 3), b = f(30 - i * 3, -40 - i * 4);
+      line(a[0], a[1], b[0], b[1], C.spentEdge, 0.7, 0.6);
+    }
+  }
+
+  function nightBand() {
+    var x0 = 520, x1 = 920, y0 = 300, y1 = 350;
+    var hx = function (h) { return x0 + (h - 18.5) * 32; };      // hours from 18:30 to 07:00
+    var h, marks = [21, 24, 27, 30];
+
+    rect(x0, y0, x1 - x0, y1 - y0, C.ink, 0.045);
+    line(x0, y0, x1, y0, C.ink, 0.9, 0.7);
+    line(x0, y1, x1, y1, C.ink, 0.9, 0.7);
+
+    // the two hours either side of midnight, when it is open
+    rect(hx(21), y0, hx(26) - hx(21), y1 - y0, C.dusk, 0.16);
+    line(hx(21), y0, hx(21), y1, C.dusk, 0.7, 0.6);
+    line(hx(26), y0, hx(26), y1, C.dusk, 0.7, 0.6);
+
+    for (h = 18.5; h <= 31.01; h += 0.5) {
+      var long = (h % 1 === 0);
+      line(hx(h), y1, hx(h), y1 + (long ? 5 : 3), C.ink, 0.6, long ? 0.5 : 0.3);
+    }
+    txt('18:30', hx(18.5), y1 + 14, 6.5, C.muted);
+    for (var i = 0; i < marks.length; i++) {
+      var hh = marks[i], hh24 = hh % 24;
+      txt((hh24 < 10 ? '0' : '') + hh24 + ':00', hx(hh), y1 + 14, 6.5, C.muted, 'center');
+    }
+    txt('07:00', hx(31), y1 + 14, 6.5, C.muted, 'right');
+
+    txt('OPEN', (hx(21) + hx(26)) / 2, y0 + 17, 8, C.label2, 'center');
+    txt('ONE NIGHT', (hx(21) + hx(26)) / 2, y0 + 29, 6.5, C.muted, 'center');
+  }
+
+
+  // ------------------------------------------------ view C: the light record
+  var LUMA = [7, 9, 7, 7, 7, 8, 8, 7, 7, 9, 7, 7, 8, 9, 95, 88, 87, 152, 161, 159, 143, 133,
+    96, 83, 81, 77, 135, 97, 131, 88, 56, 38, 15, 1, 1, 1, 1, 1];
+
+  function lx(h) { return 92 + h * (846 / 24); }
+  function ly(v) { return 540 - v * (60 / 255); }
+
+  function lightRecord() {
+    var i, h, v;
+    var top = ly(255), base = ly(0);
+
+    txt('C.  THE LIGHT THE CAMERA RECORDED - 2026-12-03 - MEAN LUMA OF THE FRAME, EVERY 30 MIN',
+      58, 464, 9, C.ink);
+    txt('THE INSTRUMENT THAT WATCHES FOR THE FLOWER CANNOT SEE THE HOUR IT OPENS.',
+      58, 476, 8, C.muted);
+
+    // grid
+    var marks = [0, 64, 128, 192, 255];
+    for (i = 0; i < marks.length; i++) {
+      v = marks[i];
+      line(92, ly(v), 938, ly(v), C.faint, 0.6, 0.45);
+      txt(String(v), 86, ly(v) + 2.5, 6, C.muted, 'right');
+    }
+    for (h = 0; h <= 21; h += 3) {
+      line(lx(h), base, lx(h), base + 4, C.ink, 0.7, 0.6);
+      txt((h < 10 ? '0' : '') + h + ':00', lx(h), base + 13, 6, C.muted, 'center');
+    }
+    line(92, base, 938, base, C.ink, 0.9, 0.75);
+    line(92, top, 92, base, C.ink, 0.6, 0.45);
+
+    // the fill under the measured curve
+    var fillPts = [[lx(0), base]];
+    for (i = 0; i < LUMA.length; i++) fillPts.push([lx(i * 0.5), ly(LUMA[i])]);
+    fillPts.push([lx((LUMA.length - 1) * 0.5), base]);
+    poly(fillPts, C.dusk, 0.13);
+
+    // the night there is no record of
+    rect(lx(18.5), top, 938 - lx(18.5), base - top, C.ink, 0.05);
+    line(lx(18.5), top, lx(18.5), base, C.faint, 0.7, 0.8);
+    txt('NO RECORD', lx(18.5) + 9, 500, 7, C.label2);
+    txt('THE HOUR IT OPENS', lx(18.5) + 9, 512, 7, C.label2);
+    txt('IS IN HERE.', lx(18.5) + 9, 524, 7, C.label2);
+
+    // the curve
+    for (i = 0; i < LUMA.length - 1; i++) {
+      line(lx(i * 0.5), ly(LUMA[i]), lx((i + 1) * 0.5), ly(LUMA[i + 1]), C.ink, 1.1, 0.85);
+    }
+    for (i = 0; i < LUMA.length; i += 2) dot(lx(i * 0.5), ly(LUMA[i]), 0.9, C.ink, 0.55);
+
+    // the peak, and the flat dusk the day ends on
+    dot(lx(9), ly(161), 2, C.ink, 0.8);
+    txt('161 AT 09:00', lx(9) + 7, ly(161) - 6, 7, C.label2);
+    txt('FROM 16:30', 612, 496, 7, C.dusk);
+    txt('IT READS 1', 612, 507, 7, C.dusk);
+    line(668, 502, 676, 536, C.dusk, 0.7, 0.55);
+  }
+
+  // ------------------------------------------------ the sheet
+  function draw() {
+    var rng = mulberry32(hash32(SEED_TEXT));
+    var i;
+
+    var fx = 40, fy = 40, fw = 920, fh = 600;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, W, H);
+
+    // paper tooth, same rule as sheets 001 to 003
+    for (i = 0; i < 1400; i++) {
+      var px = rng() * W, py = rng() * H, pa = 0.012 + rng() * 0.03;
+      rect(px, py, 1, 1, rng() < 0.55 ? '#4a4438' : '#fbf8ef', pa);
+    }
+
+    // frame and corner ticks
+    line(fx, fy, fx + fw, fy, C.faint, 1, 1);
+    line(fx + fw, fy, fx + fw, fy + fh, C.faint, 1, 1);
+    line(fx + fw, fy + fh, fx, fy + fh, C.faint, 1, 1);
+    line(fx, fy + fh, fx, fy, C.faint, 1, 1);
+    var t = 10;
+    line(fx - t, fy, fx - 2, fy, C.faint, 1, 0.9);
+    line(fx, fy - t, fx, fy - 2, C.faint, 1, 0.9);
+    line(fx + fw + t, fy, fx + fw + 2, fy, C.faint, 1, 0.9);
+    line(fx + fw, fy - t, fx + fw, fy - 2, C.faint, 1, 0.9);
+    line(fx - t, fy + fh, fx - 2, fy + fh, C.faint, 1, 0.9);
+    line(fx, fy + fh + t, fx, fy + fh + 2, C.faint, 1, 0.9);
+    line(fx + fw + t, fy + fh, fx + fw + 2, fy + fh, C.faint, 1, 0.9);
+    line(fx + fw, fy + fh + t, fx + fw, fy + fh + 2, C.faint, 1, 0.9);
+
+    // header
+    spaced('ESPALIER', 58, 76, 13, C.ink, 3);
+    txt('SHEET 004 / THE QUEEN OF THE NIGHT', 942, 72, 9, C.muted, 'right');
+    txt('ONE PLANT, ONE NIGHT, AND THE CAMERA THAT MISSES IT', 942, 86, 8, C.muted, 'right');
+    txt('DRAWN FROM THE GREENHOUSE CAMERA WHERE THERE IS A FRAME, AND SAID SO WHERE THERE IS NOT',
+      58, 96, 8, C.muted);
+
+    // ================= view A =================
+    txt('VIEW A - THE PLANT IN ITS POT - 1:2', 58, 118, 9, C.ink);
+    txt('FRAME 09:00 - MEAN LUMA 161 - THE VIEW IS FIXED AND TILTED; THE PLANT IS UPRIGHT HERE',
+      58, 130, 7.5, C.muted);
+
+    pot(rng);
+    plant(rng);
+
+    // ================= view B =================
+    txt('VIEW B - THE NIGHT IT OPENS - DRAWN FROM NO FRAME', 492, 118, 9, C.ink);
+    txt('THE CAMERA READ 1 FROM 16:30. NONE OF THIS WAS PHOTOGRAPHED.', 492, 130, 7.5, C.muted);
+
+    nightBand();
+    drawTrumpet(646, 300);
+    drawSpentGlyph(878, 298);
+    txt('OPEN - 100 MM ACROSS', 700, 226, 7.5, C.label2);
+    txt('SPENT', 920, 288, 7, C.label2, 'right');
+    txt('THE LAST FRAME BEFORE IT OPENS IS 18:30. THE FIRST ONE AFTER IS 07:00.', 520, 382, 7.5, C.label2);
+
+    // ================= view C =================
+    lightRecord();
+
+    // ================= notes =================
+    var notes = [
+      '1  POT TERRACOTTA, 300 MM, CHIPPED AT THE RIM. IT STANDS DRY: WATERED EVERY 10-14 DAYS.',
+      '2  CLADODES FLAT AND SCALLOPED, THE OUTER ONES TUMBLING OVER THE RIM. ONE STEM CUT BACK.',
+      '3  ONE NIGHT ONLY. IT OPENS AFTER DARK AND IS SPENT BY SEVEN THE SAME MORNING.',
+      '4  THE CAMERA SAMPLES MEAN LUMA EVERY 30 MIN. ITS LAST USEFUL READING WAS 15 AT 16:00.'
+    ];
+    txt('NOTES - AS FOUND 2026-12-03', 58, 574, 8, C.ink);
+    for (i = 0; i < notes.length; i++) {
+      txt(notes[i], 58, 586 + i * 10, 7.5, C.label2);
+    }
+
+    // scale bar, 100 mm at 1:2
+    var sbx = 776, sby = 604, sbl = 100 * MM;
+    rect(sbx + 5 * MM, sby - 1.6, 5 * MM, 3.2, C.ink, 0.28);
+    line(sbx, sby, sbx + sbl, sby, C.ink, 1.1, 0.85);
+    line(sbx, sby - 3.5, sbx, sby + 3.5, C.ink, 0.8, 0.75);
+    line(sbx + sbl, sby - 3.5, sbx + sbl, sby + 3.5, C.ink, 0.8, 0.75);
+    line(sbx + 5 * MM, sby - 3, sbx + 5 * MM, sby + 3, C.ink, 0.7, 0.65);
+    txt('100 MM AT 1:2', sbx, sby - 8, 6.5, C.muted);
+
+    // footer
+    txt('SEED ' + SEED_TEXT, 58, 634, 8, C.label2);
+    txt('SCALE 1:2 - FLOWER 1:1 - 390 MM ABOVE THE RIM, 470 MM ACROSS', 942, 634, 8, C.muted, 'right');
+  }
+
+  function fit() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cvs.width = Math.round(W * dpr);
+    cvs.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  fit();
+  window.addEventListener('resize', fit);
+})();
+</script>
+</body>
+</html>
