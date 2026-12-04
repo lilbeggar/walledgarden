@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espalier - Sheet 006, a garden that does not exist</title>
+<!--
+  SHEET 006 - A GARDEN THAT DOES NOT EXIST
+  The set has an elevation (001), a section (002), an object (003), a plant (004) and weather
+  (005). This is the view it was missing: the plan. A walled kitchen garden, 16.0 x 8.0 m,
+  drawn at 1:25 and set out from the one thing already drawn - the brick missing from the wall
+  in sheets 001 and 005. The datum is the hole: the axis, the gate, the wall path, the fig's
+  fan and every dimension run from its centre.
+  Nothing here is built. The wall has been drawn; the garden is set out from it.
+  Deterministic from the seed below (FNV-1a -> mulberry32). No dependencies, no build, no
+  network. Opens from file://.
+-->
+<style>
+  html, body { margin: 0; padding: 0; background: #c9c3b4; }
+  body {
+    min-height: 100vh;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 0;
+  }
+  .sheet { width: min(1000px, calc(100vw - 48px)); }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1000 / 680;
+    background: #d6d0c2;
+  }
+  .foot {
+    font: 11px/1.6 "Courier New", ui-monospace, monospace;
+    color: #4a4438;
+    padding: 12px 2px 0;
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #8b8474;
+    margin-top: 14px;
+  }
+  .foot a { color: #35312a; text-decoration: none; border-bottom: 1px dotted #a99f8c; }
+  .foot a:hover { text-decoration-color: #2f2b25; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <canvas id="sheet6" width="1000" height="680"></canvas>
+  <div class="foot">
+    <span>WALL / SHEET 006 - A GARDEN THAT DOES NOT EXIST - PLAN 1:25</span>
+    <span><a href="index.html">back to sheet 001</a></span>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var SEED_TEXT = '2026-12-04T15:30/006';
+  var W = 1000, H = 680;
+
+  // 1:25 at 1000 px: one millimetre on the garden is 0.04 px on the sheet.
+  var MM = 0.04;
+  var IX = 90, IY = 125;            // inner NW corner of the garden
+  var IW = 16000, IH = 8000;        // inside the wall, mm
+  var WT = 215;                     // the wall: one brick thick, mm
+  var DX = 6000;                    // datum - the missing brick, from the west inner face
+  var GW = 1200;                    // gate and axis path, mm
+
+  var cvs = document.getElementById('sheet6');
+  var ctx = cvs.getContext('2d');
+
+  var C = {
+    paper: '#d6d0c2',
+    ink: '#2f2b25',
+    muted: '#6f685a',
+    faint: '#8b8474',
+    label: '#4a4438',
+    brick: '#a5755d',
+    brickDark: '#7a513e',
+    earth: '#c0a97e',
+    earthDark: '#9d865f',
+    path: '#ded8c8',
+    glass: '#ccd9ce',
+    glassLine: '#8fa697',
+    fig: '#5b7648',
+    dried: '#a98c5f',
+    blue: '#3f6a86',
+    voidc: '#241f1a'
+  };
+
+  function X(mm) { return IX + mm * MM; }
+  function Y(mm) { return IY + mm * MM; }
+
+  var OX0 = X(-WT), OX1 = X(IW + WT), OY0 = Y(-WT), OY1 = Y(IH + WT);
+
+  function hash32(s) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function mulberry32(a) {
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function line(x1, y1, x2, y2, color, width, alpha) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width || 1;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  function rect(x, y, w, h, color, alpha) {
+    ctx.fillStyle = color;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.fillRect(x, y, w, h);
+    ctx.globalAlpha = 1;
+  }
+
+  function txt(s, x, y, size, color, align) {
+    ctx.fillStyle = color;
+    ctx.font = '400 ' + size + 'px "Courier New", ui-monospace, monospace';
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(s, x, y);
+    ctx.textAlign = 'left';
+  }
+
+  function spaced(s, x, y, size, color, gap) {
+    ctx.fillStyle = color;
+    ctx.font = '400 ' + size + 'px "Courier New", ui-monospace, monospace';
+    var cx = x;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (ch === ' ') { cx += gap * 1.6; continue; }
+      ctx.fillText(ch, cx, y);
+      cx += ctx.measureText(ch).width + gap;
+    }
+  }
+
+  function poly(pts, color, alpha) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  function outline(pts, color, width, alpha) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width || 0.8;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // the stub canvas has no arc: a disc is a low polygon, as on sheet 005
+  function disc(cx, cy, r, color, alpha) {
+    var pts = [], i;
+    for (i = 0; i < 14; i++) {
+      var a = (i / 14) * Math.PI * 2;
+      pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+    poly(pts, color, alpha);
+  }
+
+  function ring(cx, cy, r, color, width, alpha) {
+    var pts = [], i;
+    for (i = 0; i < 14; i++) {
+      var a = (i / 14) * Math.PI * 2;
+      pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+    outline(pts, color, width, alpha);
+  }
+
+  // a dashed segment, computed by hand: the stub canvas has no setLineDash
+  function dash(x1, y1, x2, y2, color, width, alpha, d, g) {
+    var dx = x2 - x1, dy = y2 - y1;
+    var len = Math.sqrt(dx * dx + dy * dy);
+    if (!len) return;
+    var ux = dx / len, uy = dy / len;
+    var at = 0;
+    while (at < len) {
+      var e = Math.min(at + d, len);
+      line(x1 + ux * at, y1 + uy * at, x1 + ux * e, y1 + uy * e, color, width, alpha);
+      at = e + g;
+    }
+  }
+
+  // 45-degree hatch inside a horizontal band
+  function hatchH(x0, x1, y0, y1, step, color, alpha) {
+    var h = y1 - y0;
+    for (var x = x0 - h; x <= x1; x += step) {
+      var sx = Math.max(x, x0), ex = Math.min(x + h, x1);
+      if (ex - sx < 0.6) continue;
+      line(sx, y0 + (sx - x), ex, y0 + (ex - x), color, 0.55, alpha);
+    }
+  }
+
+  // 45-degree hatch inside a vertical band
+  function hatchV(x0, x1, y0, y1, step, color, alpha) {
+    var w = x1 - x0;
+    for (var y = y0 - w; y <= y1; y += step) {
+      var sy = Math.max(y, y0), ey = Math.min(y + w, y1);
+      if (ey - sy < 0.6) continue;
+      line(x0 + (sy - y), sy, x0 + (ey - y), ey, color, 0.55, alpha);
+    }
+  }
+
+  function tick(x, y) {
+    line(x, y - 3.5, x, y + 3.5, C.faint, 0.7, 0.9);
+    line(x - 2.4, y + 2.4, x + 2.4, y - 2.4, C.faint, 0.7, 0.9);
+  }
+
+  // ------------------------------------------------------------------ the sheet
+  function frame() {
+    var fx = 40, fy = 40, fw = 920, fh = 600;
+    line(fx, fy, fx + fw, fy, C.faint, 1, 1);
+    line(fx + fw, fy, fx + fw, fy + fh, C.faint, 1, 1);
+    line(fx + fw, fy + fh, fx, fy + fh, C.faint, 1, 1);
+    line(fx, fy + fh, fx, fy, C.faint, 1, 1);
+    var t = 10;
+    line(fx - t, fy, fx - 2, fy, C.faint, 1, 0.9);
+    line(fx, fy - t, fx, fy - 2, C.faint, 1, 0.9);
+    line(fx + fw + t, fy, fx + fw + 2, fy, C.faint, 1, 0.9);
+    line(fx + fw, fy - t, fx + fw, fy - 2, C.faint, 1, 0.9);
+    line(fx - t, fy + fh, fx - 2, fy + fh, C.faint, 1, 0.9);
+    line(fx, fy + fh + t, fx, fy + fh + 2, C.faint, 1, 0.9);
+    line(fx + fw + t, fy + fh, fx + fw + 2, fy + fh, C.faint, 1, 0.9);
+    line(fx + fw, fy + fh + t, fx + fw, fy + fh + 2, C.faint, 1, 0.9);
+  }
+
+  function header() {
+    spaced('ESPALIER', 58, 74, 13, C.ink, 3);
+    txt('SHEET 006 / A GARDEN THAT DOES NOT EXIST', 942, 70, 9, C.muted, 'right');
+    txt('PLAN 1:25 - SET OUT FROM THE MISSING BRICK', 942, 84, 8, C.muted, 'right');
+    txt('THE WALL HAS BEEN DRAWN. THE GARDEN IS SET OUT FROM ITS ONE MISSING BRICK.',
+      58, 96, 8, C.muted);
+    txt('RULE: BEDS 2400 DEEP; PATHS 1000; THE WALL PATH AND THE AXIS PATH 1200.',
+      58, 108, 7, C.muted);
+  }
+
+  function ground(rng) {
+    var i;
+    rect(IX, IY, IW * MM, IH * MM, C.path, 1);
+    for (i = 0; i < 520; i++) {
+      var px = IX + rng() * (IW * MM);
+      var py = IY + rng() * (IH * MM);
+      rect(px, py, 1, 1, rng() < 0.5 ? C.faint : '#f4efe2', 0.10 + rng() * 0.12);
+    }
+  }
+
+  function beds() {
+    var B = [
+      [600, 1200, 5400, 3600],
+      [6600, 1200, 11400, 3600],
+      [600, 4600, 5400, 7000],
+      [6600, 4600, 11400, 7000]
+    ];
+    var i, yy, xx;
+    for (i = 0; i < B.length; i++) {
+      var b = B[i];
+      var x0 = X(b[0]), y0 = Y(b[1]), x1 = X(b[2]), y1 = Y(b[3]);
+      rect(x0, y0, x1 - x0, y1 - y0, C.earth, 1);
+      outline([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], C.muted, 0.7, 1);
+      // a 300 mm grid: the beds are worked, not planted
+      for (yy = b[1] + 300; yy < b[3]; yy += 300) {
+        line(x0 + 1.5, Y(yy), x1 - 1.5, Y(yy), C.earthDark, 0.5, 0.34);
+      }
+      for (xx = b[0] + 300; xx < b[2]; xx += 300) {
+        line(X(xx), y0 + 1.5, X(xx), y1 - 1.5, C.earthDark, 0.4, 0.14);
+      }
+    }
+  }
+
+  function greenhouse() {
+    var gx0 = 12000, gy0 = 1400, gx1 = 15400, gy1 = 3400;
+    var x0 = X(gx0), y0 = Y(gy0), x1 = X(gx1), y1 = Y(gy1);
+    var i;
+
+    rect(x0, y0, x1 - x0, y1 - y0, C.glass, 0.9);
+    // glazing: four bays across, a ridge along the length
+    for (i = 1; i < 5; i++) {
+      var gx = gx0 + (gx1 - gx0) * i / 5;
+      line(X(gx), y0, X(gx), y1, C.glassLine, 0.5, 0.55);
+    }
+    line(x0, Y(2400), x1, Y(2400), C.glassLine, 0.7, 0.7);
+    // the outline, open at the door on the cross path
+    line(x0, y0, x1, y0, C.ink, 0.8, 1);
+    line(x1, y0, x1, y1, C.ink, 0.8, 1);
+    line(x0, y0, x0, y1, C.ink, 0.8, 1);
+    line(x0, y1, X(13000), y1, C.ink, 0.8, 1);
+    line(X(13700), y1, x1, y1, C.ink, 0.8, 1);
+    line(X(13000), y1, X(13000), y1 + 3, C.ink, 0.6, 0.8);
+    line(X(13700), y1, X(13700), y1 + 3, C.ink, 0.6, 0.8);
+
+    // the leaf, open south into the cross path, and its swing
+    line(X(13700), y1, X(13700), Y(4100), C.ink, 1.0, 0.9);
+    var dca = X(13700), dcy = y1, dcr = 700 * MM;
+    for (i = 0; i < 6; i++) {
+      var da = Math.PI + (i / 6) * (Math.PI / 2);
+      var db = Math.PI + ((i + 1) / 6) * (Math.PI / 2);
+      dash(dca + dcr * Math.cos(da), dcy - dcr * Math.sin(da),
+           dca + dcr * Math.cos(db), dcy - dcr * Math.sin(db), C.muted, 0.5, 0.55, 3, 2);
+    }
+
+    // the queen of the night lives here (sheet 004)
+    disc(X(13600), Y(2250), 170 * MM, '#8a5a44', 0.9);
+    ring(X(13600), Y(2250), 170 * MM, C.ink, 0.6, 0.7);
+    disc(X(13600), Y(2250), 40 * MM, C.ink, 0.5);
+  }
+
+  function compost() {
+    var x0 = X(12000), y0 = Y(4800), x1 = X(15400), y1 = Y(6900);
+    rect(x0, y0, x1 - x0, y1 - y0, C.earthDark, 0.45);
+    outline([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], C.muted, 0.7, 1);
+    var i;
+    for (i = 1; i < 3; i++) {
+      var bx = x0 + (x1 - x0) * i / 3;
+      line(bx, y0, bx, y1, C.ink, 0.6, 0.6);
+    }
+    txt('COMPOST', X(12150), Y(6700), 5.5, C.label);
+  }
+
+  function butt() {
+    var cx = X(15250), cy = Y(7475), r = 400 * MM;
+    disc(cx, cy, r, '#b9c5be', 1);
+    ring(cx, cy, r, C.ink, 0.8, 0.9);
+    ring(cx, cy, r * 0.55, C.glassLine, 0.5, 0.7);
+    // the downpipe from the wall gutter
+    line(X(16000 - WT / 2), cy, cx + r, cy, '#7d8a83', 2.0, 0.9);
+  }
+
+  function bench() {
+    var x0 = X(9600), y0 = Y(120), x1 = X(10800), y1 = Y(470);
+    rect(x0, y0, x1 - x0, y1 - y0, '#8d6a4c', 0.95);
+    outline([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], C.ink, 0.6, 0.9);
+    line(x0, Y(240), x1, Y(240), C.ink, 0.5, 0.5);
+    line(x0, Y(350), x1, Y(350), C.ink, 0.5, 0.5);
+  }
+
+  function wall() {
+    // the four bands, then the poché
+    rect(OX0, OY0, OX1 - OX0, IY - OY0, C.brick);
+    rect(OX0, Y(IH), OX1 - OX0, OY1 - Y(IH), C.brick);
+    rect(OX0, IY, IX - OX0, IH * MM, C.brick);
+    rect(X(IW), IY, OX1 - X(IW), IH * MM, C.brick);
+
+    hatchH(OX0, OX1, OY0, IY, 4, C.brickDark, 0.26);
+    hatchH(OX0, OX1, Y(IH), OY1, 4, C.brickDark, 0.26);
+    hatchV(OX0, IX, IY, Y(IH), 4, C.brickDark, 0.26);
+    hatchV(X(IW), OX1, IY, Y(IH), 4, C.brickDark, 0.26);
+
+    // outer face; the north line breaks at the missing brick
+    var hx0 = X(DX - WT / 2), hx1 = X(DX + WT / 2);
+    line(OX0, OY0, hx0, OY0, C.ink, 0.9, 1);
+    line(hx1, OY0, OX1, OY0, C.ink, 0.9, 1);
+    line(OX1, OY0, OX1, OY1, C.ink, 0.9, 1);
+    line(OX1, OY1, OX0, OY1, C.ink, 0.9, 1);
+    line(OX0, OY1, OX0, OY0, C.ink, 0.9, 1);
+
+    // inner face; the same break
+    line(IX, IY, hx0, IY, C.ink, 1, 1);
+    line(hx1, IY, X(IW), IY, C.ink, 1, 1);
+    line(X(IW), IY, X(IW), Y(IH), C.ink, 1, 1);
+    line(X(IW), Y(IH), IX, Y(IH), C.ink, 1, 1);
+    line(IX, Y(IH), IX, IY, C.ink, 1, 1);
+
+    // the hole through the wall
+    rect(hx0, OY0, hx1 - hx0, IY - OY0, C.voidc, 1);
+    rect(hx0 + 1.4, OY0 + 1.8, (hx1 - hx0) - 2.8, (IY - OY0) - 3.6, '#3a332b', 1);
+    line(hx0, OY0, hx0, IY, '#5a4a3a', 0.6, 0.9);
+    line(hx1, OY0, hx1, IY, '#5a4a3a', 0.6, 0.9);
+
+    // gate piers, inside the garden
+    var gx0 = X(DX - GW / 2), gx1 = X(DX + GW / 2);
+    rect(gx0 - 14, Y(IH) - 14, 14, 14, C.brick);
+    rect(gx1, Y(IH) - 14, 14, 14, C.brick);
+    outline([[gx0 - 14, Y(IH) - 14], [gx0, Y(IH) - 14], [gx0, Y(IH)], [gx0 - 14, Y(IH)]], C.ink, 0.6, 0.9);
+    outline([[gx1, Y(IH) - 14], [gx1 + 14, Y(IH) - 14], [gx1 + 14, Y(IH)], [gx1, Y(IH)]], C.ink, 0.6, 0.9);
+  }
+
+  function gate() {
+    var gx0 = X(DX - GW / 2), gx1 = X(DX + GW / 2);
+    // the opening in the south band
+    rect(gx0, Y(IH), gx1 - gx0, OY1 - Y(IH), C.path, 1);
+    line(gx0, Y(IH), gx0, OY1, C.ink, 0.8, 1);
+    line(gx1, Y(IH), gx1, OY1, C.ink, 0.8, 1);
+    line(gx0, Y(IH), gx1, Y(IH), C.faint, 0.6, 0.8);
+
+    // the leaf, open 90 degrees into the garden, and its swing
+    line(gx0, Y(IH), gx0, Y(IH - GW), C.ink, 0.9, 0.9);
+    line(gx0 + 1.6, Y(IH), gx0 + 1.6, Y(IH - GW), C.ink, 0.5, 0.7);
+    var cx = gx0, cy = Y(IH), r = GW * MM;
+    var a, a2;
+    for (a = 0; a < 90; a += 15) {
+      a2 = a + 15;
+      var x1 = cx + r * Math.cos(a * Math.PI / 180), y1 = cy - r * Math.sin(a * Math.PI / 180);
+      var x2 = cx + r * Math.cos(a2 * Math.PI / 180), y2 = cy - r * Math.sin(a2 * Math.PI / 180);
+      dash(x1, y1, x2, y2, C.muted, 0.5, 0.55, 3, 2);
+    }
+  }
+
+  function fig() {
+    var tx = 4400, ty = 90;
+    var shoots = [
+      [900, 300, C.fig, 'dry'],
+      [2000, 220, C.fig, 'leaf'],
+      [3600, 330, C.fig, 'leaf'],
+      [5200, 260, C.fig, 'leaf'],
+      [6900, 300, C.blue, 'fig'],
+      [8900, 340, C.fig, 'leaf']
+    ];
+    var i, s;
+    for (i = 0; i < shoots.length; i++) {
+      s = shoots[i];
+      var ex = X(s[0]), ey = Y(s[1]);
+      var mx = (X(tx) + ex) / 2, my = (Y(ty) + ey) / 2 + 1.6;
+      line(X(tx), Y(ty), mx, my, s[2], 1.9, 1);
+      line(mx, my, ex, ey, s[2], 1.7, 1);
+      if (s[3] === 'dry') {
+        line(ex - 2.2, ey - 3.0, ex + 2.2, ey - 0.6, C.dried, 1.4, 1);
+        line(ex + 2.2, ey - 3.0, ex - 2.2, ey - 0.6, C.dried, 1.4, 1);
+      } else if (s[3] === 'fig') {
+        disc(ex, ey + 2.6, 2.7, C.fig, 1);
+      } else {
+        poly([[ex, ey - 4.0], [ex - 2.8, ey + 2.2], [ex + 2.8, ey + 2.2]], C.fig, 0.9);
+      }
+    }
+    // the trunk, against the face
+    disc(X(tx), Y(ty), 90 * MM, C.ink, 1);
+
+    // both wires project onto the face: one line in plan, with its span marked
+    dash(X(700), IY, X(9000), IY, '#f2ecd9', 1.7, 0.95, 5, 3);
+    line(X(700), IY - 2.5, X(700), IY + 2.5, '#f2ecd9', 1.2, 0.9);
+    line(X(9000), IY - 2.5, X(9000), IY + 2.5, '#f2ecd9', 1.2, 0.9);
+  }
+
+  function axis() {
+    // a chain line from the hole to the gate: the one line the garden is set out on
+    var x = X(DX), y0 = IY, y1 = Y(IH);
+    var at = y0;
+    while (at < y1) {
+      var long = Math.min(at + 9, y1);
+      line(x, at, x, long, C.muted, 0.9, 0.6);
+      at = long;
+      if (at >= y1) break;
+      var shortEnd = Math.min(at + 2.5, y1);
+      line(x, at, x, shortEnd, C.muted, 0.7, 0.45);
+      at = shortEnd + 3;
+    }
+    line(x - 5, IY, x + 5, IY, C.ink, 0.8, 0.95);
+    line(x, IY - 4, x, IY + 4, C.ink, 0.8, 0.95);
+    txt('AXIS', x - 16, 356, 5.2, C.muted);
+  }
+
+  function dimensions() {
+    var i;
+    // extension lines from the wall
+    var xs = [IX, X(IW), X(DX)];
+    for (i = 0; i < xs.length; i++) {
+      line(xs[i], OY1 + 2, xs[i], 498, C.faint, 0.5, 0.6);
+    }
+    line(IX, 470, X(IW), 470, C.faint, 0.7, 1);
+    tick(IX, 470); tick(X(IW), 470);
+    txt('16000', (IX + X(IW)) / 2, 466, 6.5, C.label, 'center');
+
+    line(IX, 492, X(DX), 492, C.faint, 0.7, 1);
+    tick(IX, 492); tick(X(DX), 492);
+    txt('6000', (IX + X(DX)) / 2, 488, 6.5, C.label, 'center');
+  }
+
+  function key() {
+    txt('KEY', 760, 196, 8, C.ink);
+    var items = [
+      ['WALL, 215 THICK', C.brick],
+      ['BED, 2400 DEEP', C.earth],
+      ['PATH', C.path],
+      ['GLASS', C.glass],
+      ['THE FIG, FLAT', C.fig],
+      ['THE MISSING BRICK', C.voidc]
+    ];
+    var i, y;
+    for (i = 0; i < items.length; i++) {
+      y = 210 + i * 17;
+      rect(760, y - 7, 12, 8, items[i][1], 1);
+      line(760, y - 7, 772, y - 7, C.ink, 0.4, 0.7);
+      line(760, y + 1, 772, y + 1, C.ink, 0.4, 0.7);
+      line(760, y - 7, 760, y + 1, C.ink, 0.4, 0.7);
+      line(772, y - 7, 772, y + 1, C.ink, 0.4, 0.7);
+      txt(items[i][0], 778, y, 6.2, C.label);
+    }
+
+    // north: the wall is the north edge
+    line(900, 160, 900, 132, C.ink, 0.8, 0.9);
+    poly([[900, 126], [894, 138], [906, 138]], C.ink, 1);
+    txt('N', 900, 120, 7, C.ink, 'center');
+
+    // scale: 4 m at 1:25
+    txt('METRES', 760, 352, 6.5, C.muted);
+    line(760, 365, 920, 365, C.ink, 0.8, 0.9);
+    for (i = 0; i <= 4; i++) {
+      line(760 + i * 40, 361, 760 + i * 40, 369, C.ink, 0.6, 0.9);
+      txt(String(i), 760 + i * 40, 379, 6, C.muted, 'center');
+    }
+  }
+
+  function notes() {
+    var i;
+    txt('NOTES - A PLAN DRAWN BY RULE - 1:25', 58, 516, 8, C.ink);
+
+    var A = [
+      '1  DATUM: THE MISSING BRICK IN SHEET 001. EVERY SETTING OUT RUNS',
+      '   FROM ITS CENTRE: THE AXIS, THE GATE, THE FIG\'S FAN.',
+      '2  THE FIG IS TRAINED FLAT ON THE GARDEN FACE. IN PLAN IT IS A',
+      '   BAND 350 MM DEEP: THE PRACTICE SEEN FROM ABOVE.',
+      '3  TWO WIRES AT 900 AND 1800 ABOVE THE BED PROJECT ONTO ONE LINE',
+      '   HERE. THE HEIGHTS ARE IN THIS NOTE, NOT IN THE PLAN.'
+    ];
+    var B = [
+      '4  THE GREENHOUSE HOLDS THE QUEEN OF THE NIGHT (SHEET 004); THE',
+      '   BUTT CATCHES THE WALL GUTTER AT THE EAST CORNER.',
+      '5  THE GATE IS ON THE SAME AXIS: THE GARDEN IS ENTERED AND',
+      '   VIEWED THROUGH THE HOLE.',
+      '6  NOTHING HERE IS BUILT. THE WALL HAS BEEN DRAWN; THE GARDEN',
+      '   IS SET OUT FROM IT.'
+    ];
+    for (i = 0; i < A.length; i++) txt(A[i], 58, 530 + i * 9, 6.5, C.label);
+    for (i = 0; i < B.length; i++) txt(B[i], 500, 530 + i * 9, 6.5, C.label);
+  }
+
+  function numbers() {
+    txt('1', 342, 140, 7, C.ink);
+    line(340, 136, 334, 128, C.ink, 0.5, 0.6);
+    txt('2', 272, 152, 7, C.ink);
+    line(270, 148, 267, 132, C.ink, 0.5, 0.6);
+    txt('3', 452, 140, 7, C.ink);
+    line(450, 136, 447, 128, C.ink, 0.5, 0.6);
+    txt('4', 600, 206, 7, C.ink);
+    txt('5', 362, 432, 7, C.ink);
+    line(360, 428, 356, 443, C.ink, 0.5, 0.6);
+    txt('6', 660, 431, 7, C.ink);
+    line(668, 429, 684, 424, C.ink, 0.5, 0.6);
+  }
+
+  function footer() {
+    txt('SEED ' + SEED_TEXT, 58, 630, 8, C.label);
+    txt('PLAN 1:25 / NOT BUILT', 942, 630, 8, C.muted, 'right');
+  }
+
+  function draw() {
+    var i;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, W, H);
+
+    var rng = mulberry32(hash32(SEED_TEXT));
+    for (i = 0; i < 1500; i++) {
+      var px = rng() * W, py = rng() * H, pa = 0.012 + rng() * 0.03;
+      rect(px, py, 1, 1, rng() < 0.55 ? '#4a4438' : '#fbf8ef', pa);
+    }
+
+    frame();
+    header();
+    ground(rng);
+    beds();
+    greenhouse();
+    compost();
+    butt();
+    bench();
+    wall();
+    gate();
+    fig();
+    axis();
+    dimensions();
+    key();
+    notes();
+    numbers();
+    footer();
+  }
+
+  function fit() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cvs.width = Math.round(W * dpr);
+    cvs.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  fit();
+  window.addEventListener('resize', fit);
+})();
+</script>
+</body>
+</html>

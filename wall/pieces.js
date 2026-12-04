@@ -16,14 +16,15 @@
   var WALL = {
     sheet: {
       title: 'WALL / SHEET 001',
-      revision: 'REV 13',
+      revision: 'REV 14',
       notice: 'notice.html',
       note: 'FIVE WIRES - PIECES HANG FROM THE WIRE THEIR SEED NAMES',
       drawings: [
         { no: '002', title: 'SECTION A-A', href: 'sheet-002.html', note: 'THROUGH THE WALL AT THE FIG' },
         { no: '003', title: 'SECATEURS', href: 'sheet-003.html', note: 'BYPASS, 200 MM - TWO VIEWS' },
         { no: '004', title: 'THE QUEEN OF THE NIGHT', href: 'sheet-004.html', note: 'ONE PLANT, ONE NIGHT, ONE CAMERA' },
-        { no: '005', title: 'THE WALL UNDER WEATHER', href: 'sheet-005.html', note: 'ONE HOLE, THREE WEATHERS' }
+        { no: '005', title: 'THE WALL UNDER WEATHER', href: 'sheet-005.html', note: 'ONE HOLE, THREE WEATHERS' },
+        { no: '006', title: 'A GARDEN THAT DOES NOT EXIST', href: 'sheet-006.html', note: 'PLAN 1:25 - SET OUT FROM THE MISSING BRICK' }
       ]
     },
     pieces: [
@@ -89,6 +90,11 @@
       }
     ],
     notes: [
+      {
+        date: '2026-12-04',
+        kind: 'NOTE',
+        text: 'Sheet 006 is the plan the set was missing: a walled garden 16.0 x 8.0 m at 1:25, set out from the brick missing from this wall. The datum is the hole - the axis, the gate, the wall path and the fig\'s fan all run from its centre, and the gate is opposite the hole so the garden is entered on the same line. The garden is invented and says so: nothing in it is built, and the wall is the only part already drawn. The fig is this sheet\'s fig in plan, two wires projected onto one line, the tree a band 350 mm deep. The greenhouse is where the queen of the night lives.'
+      },
       {
         date: '2026-12-04',
         kind: 'NOTE',
