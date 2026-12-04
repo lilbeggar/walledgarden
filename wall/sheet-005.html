@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espalier - Sheet 005, the wall under weather</title>
+<!--
+  SHEET 005 - THE WALL UNDER WEATHER
+  The same 1.92 m of wall around the missing brick, drawn three times at 1:2: rain, frost, sun.
+  The hole is the mechanism. Rain enters at the open joint and leaves at the bottom edge; water
+  standing in the brick above the hole freezes and takes its face off; the sun dries the spall
+  and the stain and leaves the hole. The crack is the one sheet 002 already recorded in section.
+  No instrument recorded this wall. The weather is drawn, not measured, and the sheet says so.
+  Deterministic from the seed below (FNV-1a -> mulberry32). No dependencies, no build, no
+  network. Opens from file://.
+-->
+<style>
+  html, body { margin: 0; padding: 0; background: #c9c3b4; }
+  body {
+    min-height: 100vh;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 0;
+  }
+  .sheet { width: min(1000px, calc(100vw - 48px)); }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1000 / 680;
+    background: #d6d0c2;
+  }
+  .foot {
+    font: 11px/1.6 "Courier New", ui-monospace, monospace;
+    color: #4a4438;
+    padding: 12px 2px 0;
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #8b8474;
+    margin-top: 14px;
+  }
+  .foot a { color: #35312a; text-decoration: none; border-bottom: 1px dotted #a99f8c; }
+  .foot a:hover { text-decoration-color: #2f2b25; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <canvas id="sheet5" width="1000" height="680"></canvas>
+  <div class="foot">
+    <span>WALL / SHEET 005 - THE WALL UNDER WEATHER - 1:2</span>
+    <span><a href="index.html">back to sheet 001</a></span>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var SEED_TEXT = '2026-12-04T12:00/005';
+  var W = 1000, H = 680;
+  var SX = 58, SW = 884;
+  var MM = 0.46;                 // 1:2
+  var BL = 215 * MM;             // 98.9 px - one standard brick
+  var BH = 65 * MM;              // 29.9 px
+  var JT = 10 * MM;              // 4.6 px - the joint
+  var PITCH = BH + JT;
+  var SH = 4 * PITCH;            // 138 px - four courses
+  var TOPS = [114, 266, 418];
+
+  var cvs = document.getElementById('sheet5');
+  var ctx = cvs.getContext('2d');
+
+  var C = {
+    paper: '#d6d0c2',
+    ink: '#2f2b25',
+    muted: '#6f685a',
+    faint: '#8b8474',
+    label2: '#4a4438',
+    rime: '#ece9dd',
+    ice: '#ccd3cd',
+    underbody: '#c9bda2'
+  };
+
+  var PAL = {
+    rain: { mortar: '#78736a', brickBase: '#7c4b3a', brickDark: '#6a3f31', brickLight: '#8d5945',
+            jointShade: '#4a453d', topLight: '#a87a63' },
+    frost: { mortar: '#b2aea1', brickBase: '#8e6155', brickDark: '#7c544a', brickLight: '#9e6d60',
+             jointShade: '#6a6157', topLight: '#c0b3a2' },
+    sun: { mortar: '#d2c8b0', brickBase: '#b17c60', brickDark: '#a06f55', brickLight: '#c08b6c',
+           jointShade: '#8a7358', topLight: '#dcc9a4' }
+  };
+
+  function hash32(s) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function mulberry32(a) {
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function line(x1, y1, x2, y2, color, width, alpha) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width || 1;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  function rect(x, y, w, h, color, alpha) {
+    ctx.fillStyle = color;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.fillRect(x, y, w, h);
+    ctx.globalAlpha = 1;
+  }
+
+  function txt(s, x, y, size, color, align) {
+    ctx.fillStyle = color;
+    ctx.font = '400 ' + size + 'px "Courier New", ui-monospace, monospace';
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(s, x, y);
+    ctx.textAlign = 'left';
+  }
+
+  function spaced(s, x, y, size, color, gap) {
+    ctx.fillStyle = color;
+    ctx.font = '400 ' + size + 'px "Courier New", ui-monospace, monospace';
+    var cx = x;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (ch === ' ') { cx += gap * 1.6; continue; }
+      ctx.fillText(ch, cx, y);
+      cx += ctx.measureText(ch).width + gap;
+    }
+  }
+
+  function poly(pts, color, alpha) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  function outline(pts, color, width, alpha) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width || 0.8;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // a six-pointed ice spur - the stub canvas has no arc, and at this size a polygon is enough
+  function star(x, y, r, color, alpha) {
+    var pts = [], i;
+    for (i = 0; i < 6; i++) {
+      var a = (i / 6) * Math.PI * 2;
+      var rr = (i % 2) ? r * 0.38 : r;
+      pts.push([x + rr * Math.cos(a), y + rr * Math.sin(a)]);
+    }
+    poly(pts, color, alpha);
+  }
+
+  // the wall is the same wall in every panel, so its irregularity comes from a hash of the brick,
+  // not from an rng that each panel would consume differently.
+  function jit(c, b, k) {
+    var h = hash32(SEED_TEXT + '|' + c + '|' + b + '|' + k);
+    return ((h % 2000) / 2000) - 0.5;
+  }
+
+  // ------------------------------------------------ the bricks
+  function bricks(top, state) {
+    var st = PAL[state], c, b, k;
+    for (c = 0; c < 4; c++) {
+      var off = (c % 2) ? -BL / 2 : 0;
+      var rowY = top + c * PITCH;
+      for (b = -1; b < 11; b++) {
+        var bx = off + b * BL;
+        if (bx > SW - 2) break;
+        if (bx + BL < 2) continue;
+        if (c === 2 && b === 4) continue;          // the missing brick
+        var x0 = Math.max(1.6, bx + 1.7);
+        var x1 = Math.min(SW - 1.6, bx + BL - 1.7);
+        if (x1 - x0 < 4) continue;
+        var y0 = rowY + 1.5, y1 = rowY + BH - 1.4;
+        var t = jit(c, b, 9);
+        var tint = t > 0.22 ? st.brickLight : (t < -0.24 ? st.brickDark : st.brickBase);
+        var j = 0.55;
+
+        poly([
+          [SX + x0 + jit(c, b, 0) * j, y0 + jit(c, b, 1) * j],
+          [SX + x1 + jit(c, b, 2) * j, y0 + jit(c, b, 3) * j],
+          [SX + x1 + jit(c, b, 4) * j, y1 + jit(c, b, 5) * j],
+          [SX + x0 + jit(c, b, 6) * j, y1 + jit(c, b, 7) * j]
+        ], tint, 1);
+
+        // the face is not flat: three fixed flecks and a darker bed line
+        for (k = 0; k < 3; k++) {
+          var sx = x0 + (x1 - x0) * (0.2 + 0.6 * (jit(c, b, 20 + k * 2) + 0.5));
+          var sy = y0 + (y1 - y0) * (0.3 + 0.4 * (jit(c, b, 21 + k * 2) + 0.5));
+          rect(SX + sx, sy, 1.4, 1, k === 1 ? C.paper : st.brickDark, 0.18);
+        }
+        line(SX + x0 + 1, y1 + 0.3, SX + x1 - 1, y1 + 0.3, st.jointShade, 0.9, 0.4);
+        if (state === 'rain') line(SX + x0 + 0.5, y0 + 0.4, SX + x1 - 0.5, y0 + 0.4, '#b9b3a6', 0.9, 0.30);
+        if (state === 'frost') line(SX + x0 + 0.5, y0 + 0.4, SX + x1 - 0.5, y0 + 0.4, C.rime, 0.9, 0.75);
+        if (state === 'sun') line(SX + x0 + 0.5, y0 + 0.7, SX + x1 - 0.5, y0 + 0.7, st.topLight, 0.8, 0.4);
+      }
+    }
+  }
+
+  // ------------------------------------------------ the hole
+  function socket(top, state) {
+    var y0 = top + 2 * PITCH, y1 = y0 + BH, bot = top + SH;
+    var x0 = SX + 4 * BL, x1 = SX + 5 * BL;
+
+    var mouth = [
+      [x0 + 1.6, y0 + 1.4],
+      [x0 + 20, y0 + 2.2],
+      [x1 - 14, y0 + 1.6],
+      [x1 - 1.8, y0 + 3.2],
+      [x1 - 2.2, y1 - 2.0],
+      [x1 - 26, y1 - 1.2],
+      [x0 + 12, y1 - 1.8],
+      [x0 + 2.0, y1 - 3.0]
+    ];
+    poly(mouth, '#241f1a', 0.97);
+
+    // the inner leaf, seen through the opening
+    poly([[x0 + 9, y0 + 9], [x1 - 12, y0 + 8], [x1 - 13, y1 - 6], [x0 + 11, y1 - 7]], '#3b342c', 0.95);
+
+    // the mortar the brick was bedded in, standing at the mouth
+    poly([[x0 + 1.6, y0 + 1.4], [x0 + 9, y0 + 2.0], [x0 + 2.4, y0 + 7]], PAL[state].mortar, 0.9);
+    poly([[x1 - 1.8, y0 + 3.2], [x1 - 8, y0 + 4.0], [x1 - 2.2, y0 + 9]], PAL[state].mortar, 0.9);
+    line(x0 + 3, y1 - 1.6, x1 - 3, y1 - 1.6, '#6b6152', 1.1, 0.5);
+
+    if (state === 'rain') {
+      // water standing on the bed, and leaving at the bottom edge
+      line(x0 + 4, y1 - 2.2, x1 - 4, y1 - 2.2, '#aab4ae', 1.2, 0.4);
+      poly([[x0 + 38, y1 - 1], [x0 + 58, y1 - 1], [x0 + 66, bot], [x0 + 32, bot]], '#41453f', 0.26);
+      line(x0 + 46, y1, x0 + 42, bot, '#c2cbc4', 0.9, 0.26);
+      line(x0 + 54, y1, x0 + 59, bot, '#c2cbc4', 0.7, 0.18);
+      line(x0 + 52, y1, x0 + 52, bot, '#33302a', 0.7, 0.12);
+    } else if (state === 'frost') {
+      // what came in is still there, frozen from the bed up - the surface is not flat
+      poly([[x0 + 4, y0 + 19], [x0 + 20, y0 + 16], [x0 + 36, y0 + 20], [x0 + 56, y0 + 15],
+            [x1 - 4, y0 + 18], [x1 - 4, y1 - 3], [x0 + 4, y1 - 3]], '#c0c9c3', 0.78);
+      line(x0 + 4, y0 + 19, x0 + 20, y0 + 16, C.rime, 1.2, 0.75);
+      line(x0 + 20, y0 + 16, x0 + 36, y0 + 20, C.rime, 1.0, 0.6);
+      line(x0 + 36, y0 + 20, x1 - 4, y0 + 18, C.rime, 1.0, 0.6);
+      line(x0 + 9, y0 + 24, x0 + 28, y0 + 22, C.paper, 0.8, 0.45);
+      star(x0 + 12, y0 + 17, 1.5, C.rime, 0.9);
+    } else {
+      // dry, with the dust of the spent face on the bed
+      rect(x0 + 6, y1 - 5, (x1 - x0) - 12, 2, C.underbody, 0.25);
+    }
+  }
+
+  // ------------------------------------------------ the spall: the brick above loses its face
+  // Open at the bottom: the flake runs out into the joint, so only the fracture is outlined.
+  function spall(top, state) {
+    var y1 = top + PITCH + BH - 0.6;          // the bottom of the brick above the hole
+    var x0 = SX + 4 * BL + 2, x1 = SX + 4 * BL + 46;
+    var p = [
+      [x0, y1],
+      [x0 + 7, y1 - 1.6],
+      [x0 + 12, y1 - 7.0],
+      [x0 + 21, y1 - 5.6],
+      [x0 + 28, y1 - 8.4],
+      [x0 + 33, y1 - 5.0],
+      [x1, y1 - 1.8],
+      [x1 - 2, y1]
+    ];
+    var edge = [p[1], p[2], p[3], p[4], p[5], p[6]];
+    var i;
+
+    poly(p, state === 'frost' ? '#b2a080' : '#bda67e', 1);
+
+    // the underbody is rough, not flat
+    for (i = 0; i < 4; i++) {
+      var gx = x0 + 6 + i * 9, gy = y1 - 2.4 - (i % 2) * 2.2;
+      rect(gx, gy, 4 + i, 1.2, '#8c7658', 0.35);
+    }
+    rect(x0 + 15, y1 - 4.2, 6, 1, '#d6c6a4', 0.30);
+
+    // fracture: a sharp dark line along the top, a pale lip beneath it
+    for (i = 0; i < edge.length - 1; i++) {
+      line(edge[i][0], edge[i][1], edge[i + 1][0], edge[i + 1][1], '#4a4238', 1.0, 0.85);
+      line(edge[i][0], edge[i][1] + 1.1, edge[i + 1][0], edge[i + 1][1] + 1.1, '#5f5342', 0.8, 0.45);
+    }
+    line(x0 + 2, y1 - 0.8, x1 - 3, y1 - 0.8, '#dccba6', 0.9, 0.45);
+
+    if (state === 'frost') {
+      for (i = 0; i < edge.length - 1; i++) {
+        line(edge[i][0], edge[i][1] - 0.9, edge[i + 1][0], edge[i + 1][1] - 0.9, C.rime, 1.0, 0.8);
+      }
+      star(x0 + 30, y1 - 6.0, 1.4, C.rime, 0.85);
+      star(x0 + 9, y1 - 2.0, 1.2, C.rime, 0.8);
+    } else {
+      // dry: the fracture is still opening at one end
+      line(x0 + 21, y1 - 5.6, x0 + 17, y1 - 12.5, '#7a6c56', 0.6, 0.55);
+      line(x0 + 32, y1 - 5.2, x0 + 35, y1 - 10.5, '#7a6c56', 0.5, 0.4);
+    }
+  }
+
+  // ------------------------------------------------ the crack sheet 002 recorded
+  var CRACK_X = [550, 545, 551, 544, 548, 541, 545, 538, 540];
+  var CRACK_Y = [69, 60, 52, 43, 35, 26, 17, 8, 0];
+
+  function crack(top, state) {
+    var i;
+    if (state === 'frost') {
+      for (i = 0; i < CRACK_X.length - 1; i++) {
+        line(CRACK_X[i] + 0.9, top + CRACK_Y[i], CRACK_X[i + 1] + 0.9, top + CRACK_Y[i + 1], C.rime, 2.2, 0.55);
+      }
+    }
+    if (state === 'sun') {
+      for (i = 0; i < CRACK_X.length - 1; i++) {
+        line(CRACK_X[i], top + CRACK_Y[i], CRACK_X[i + 1], top + CRACK_Y[i + 1], '#e6d8ba', 2.6, 0.5);
+      }
+    }
+    for (i = 0; i < CRACK_X.length - 1; i++) {
+      line(CRACK_X[i], top + CRACK_Y[i], CRACK_X[i + 1], top + CRACK_Y[i + 1], '#3a332b', 1.15, 0.8);
+    }
+    line(548, top + 35, 563, top + 31, '#3a332b', 0.9, 0.55);
+    line(563, top + 31, 570, top + 24, '#3a332b', 0.7, 0.4);
+  }
+
+  // ------------------------------------------------ weather
+  function rainWork(top, rng) {
+    var i, x, y, len;
+    for (i = 0; i < 44; i++) {
+      x = rng() * SW;
+      y = top + rng() * (SH - 20);
+      len = 8 + rng() * 30;
+      line(SX + x, y, SX + x + (rng() - 0.5) * 2, y + len,
+           '#c6cec7', 0.6 + rng() * 1.0, 0.06 + rng() * 0.10);
+    }
+    for (i = 0; i < 10; i++) {
+      x = rng() * SW;
+      y = top + 10 + rng() * (SH - 30);
+      line(SX + x, y, SX + x, y + 10 + rng() * 22, '#33302a', 0.8, 0.05 + rng() * 0.05);
+    }
+    // beads of water standing on the brick faces
+    for (i = 0; i < 16; i++) {
+      x = SX + 6 + rng() * (SW - 12);
+      y = top + 6 + rng() * (SH - 12);
+      rect(x, y, 1 + rng(), 1, '#cdd4cd', 0.30 + rng() * 0.2);
+    }
+  }
+
+  function frostWork(top, rng) {
+    var c, i, y;
+    for (c = 1; c <= 3; c++) {
+      y = top + c * PITCH - JT / 2;
+      for (i = 0; i < 30; i++) {
+        star(SX + rng() * SW, y + (rng() - 0.5) * 1.6, 0.8 + rng() * 0.9, C.rime, 0.55 + rng() * 0.3);
+      }
+    }
+    for (i = 0; i < 14; i++) {
+      star(SX + rng() * SW, top + rng() * SH, 0.7 + rng() * 0.8, C.rime, 0.25 + rng() * 0.3);
+    }
+  }
+
+  // ------------------------------------------------ the dried stain under the hole
+  function stain(top) {
+    var y0 = top + 2 * PITCH + BH, bot = top + SH;
+    var ye = bot - 24;                          // where the water stopped and dried
+    var xa = SX + 4 * BL + 10, xb = SX + 5 * BL - 4;
+    var p = [
+      [xa, y0], [xb, y0], [xb + 26, ye + 3], [xb + 8, ye + 6],
+      [xa + 30, ye + 1], [xa - 8, ye + 5], [xa - 22, ye]
+    ];
+    poly(p, '#7e5334', 0.22);
+    poly([[xa + 12, y0 + 2], [xb - 2, y0 + 2], [xb + 4, ye - 2], [xa + 6, ye - 1]], '#6b4429', 0.14);
+
+    // the tide mark: the edge the water left when it stopped
+    line(xa - 22, ye, xa - 8, ye + 5, '#5f3d26', 1.1, 0.45);
+    line(xa - 8, ye + 5, xa + 30, ye + 1, '#5f3d26', 1.0, 0.4);
+    line(xa + 30, ye + 1, xb + 8, ye + 6, '#5f3d26', 1.0, 0.4);
+    line(xb + 8, ye + 6, xb + 26, ye + 3, '#5f3d26', 1.0, 0.4);
+
+    // the runs that fed it
+    line(xa + 22, y0 + 3, xa + 12, ye - 2, '#6b4429', 0.8, 0.18);
+    line(xa + 40, y0 + 3, xa + 46, ye - 2, '#6b4429', 0.7, 0.14);
+  }
+
+  // ------------------------------------------------ one band of wall
+  function panel(top, state) {
+    var rng = mulberry32(hash32(SEED_TEXT + '/' + state));
+    rect(SX, top, SW, SH, PAL[state].mortar, 1);
+    bricks(top, state);
+
+    if (state === 'rain') {
+      rect(SX, top, SW, SH, '#2f2a24', 0.07);
+    }
+    if (state === 'sun') {
+      rect(SX, top, SW, SH, '#f0e2c4', 0.10);
+    }
+
+    socket(top, state);
+    if (state === 'frost' || state === 'sun') spall(top, state);
+    crack(top, state);
+
+    if (state === 'rain') rainWork(top, rng);
+    if (state === 'frost') frostWork(top, rng);
+    if (state === 'sun') stain(top);
+
+    // the band is cut out of a continuing wall
+    line(SX, top, SX + SW, top, C.faint, 0.8, 0.45);
+    line(SX, top + SH, SX + SW, top + SH, C.faint, 0.8, 0.45);
+  }
+
+  // ------------------------------------------------ the sheet
+  function draw() {
+    var i;
+
+    var fx = 40, fy = 40, fw = 920, fh = 600;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, W, H);
+
+    var rng = mulberry32(hash32(SEED_TEXT));
+
+    // paper tooth, same rule as sheets 001 to 004
+    for (i = 0; i < 1400; i++) {
+      var px = rng() * W, py = rng() * H, pa = 0.012 + rng() * 0.03;
+      rect(px, py, 1, 1, rng() < 0.55 ? '#4a4438' : '#fbf8ef', pa);
+    }
+
+    // frame and corner ticks
+    line(fx, fy, fx + fw, fy, C.faint, 1, 1);
+    line(fx + fw, fy, fx + fw, fy + fh, C.faint, 1, 1);
+    line(fx + fw, fy + fh, fx, fy + fh, C.faint, 1, 1);
+    line(fx, fy + fh, fx, fy, C.faint, 1, 1);
+    var t = 10;
+    line(fx - t, fy, fx - 2, fy, C.faint, 1, 0.9);
+    line(fx, fy - t, fx, fy - 2, C.faint, 1, 0.9);
+    line(fx + fw + t, fy, fx + fw + 2, fy, C.faint, 1, 0.9);
+    line(fx + fw, fy - t, fx + fw, fy - 2, C.faint, 1, 0.9);
+    line(fx - t, fy + fh, fx - 2, fy + fh, C.faint, 1, 0.9);
+    line(fx, fy + fh + t, fx, fy + fh + 2, C.faint, 1, 0.9);
+    line(fx + fw + t, fy + fh, fx + fw + 2, fy + fh, C.faint, 1, 0.9);
+    line(fx + fw, fy + fh + t, fx + fw, fy + fh + 2, C.faint, 1, 0.9);
+
+    // header
+    spaced('ESPALIER', 58, 76, 13, C.ink, 3);
+    txt('SHEET 005 / THE WALL UNDER WEATHER', 942, 72, 9, C.muted, 'right');
+    txt('THE SAME 1.92 M OF WALL, DRAWN THREE TIMES', 942, 86, 8, C.muted, 'right');
+    txt('NO INSTRUMENT RECORDED THIS WALL: THE BRICK IS STANDARD 215 X 65, THE JOINT 10 MM, AND THE WEATHER IS DRAWN.',
+      58, 94, 8, C.muted);
+
+    // labels - the band, then what the weather does to it
+    txt('A  RAIN - THE HOLE TAKES WATER', 58, 108, 9, C.ink);
+    txt('WATER IN AT THE JOINT, OUT AT THE BED', 942, 108, 7, C.muted, 'right');
+    txt('B  FROST - THE WATER TAKES THE FACE', 58, 260, 9, C.ink);
+    txt('THE JOINT ABOVE THE HOLE IS WHERE IT GOES', 942, 260, 7, C.muted, 'right');
+    txt('C  SUN - THE FACE IS GONE, THE HOLE IS NOT', 58, 412, 9, C.ink);
+    txt('THE MARK IT LEAVES WHEN IT DRIES', 942, 412, 7, C.muted, 'right');
+
+    panel(TOPS[0], 'rain');
+    panel(TOPS[1], 'frost');
+    panel(TOPS[2], 'sun');
+
+    // keyed notes: the numbers are drawn on the work
+    var hx = SX + 4 * BL, hy = TOPS[0] + 2 * PITCH;
+    txt('1', hx + 7, hy + 12, 7, C.paper);
+    txt('2', hx + 68, TOPS[0] + SH - 18, 7, C.ink);
+    txt('3', SX + 4 * BL + 50, TOPS[1] + PITCH + 25, 7, C.ink);
+    line(SX + 4 * BL + 48, TOPS[1] + PITCH + 23, SX + 4 * BL + 44, TOPS[1] + PITCH + 20, C.ink, 0.6, 0.6);
+    txt('4', SX + 5 * BL + 24, TOPS[2] + SH - 12, 7, C.ink);
+    txt('18 MM', SX + 4 * BL + 50, TOPS[2] + PITCH + 26, 6.5, C.ink);
+    line(SX + 4 * BL + 48, TOPS[2] + PITCH + 24, SX + 4 * BL + 44, TOPS[2] + PITCH + 20, C.ink, 0.6, 0.6);
+
+    // notes
+    var notes = [
+      '1  THE BRICK HAS BEEN MISSING SINCE THE SECTION. THE JOINT AROUND IT IS OPEN.',
+      '2  RAIN GOES IN AT THE TOP OF THE HOLE AND COMES OUT AT ITS BOTTOM EDGE.',
+      '3  THE WATER IN THE BRICK ABOVE FREEZES AND TAKES ITS FACE OFF - 18 MM DEEP.',
+      '4  DRY AGAIN: THE SPALL AND THE STAIN STAY. THE HOLE IS THE MECHANISM.'
+    ];
+    txt('NOTES - THREE WEATHERS, ONE DETAIL - 1:2', 58, 574, 8, C.ink);
+    for (i = 0; i < notes.length; i++) {
+      txt(notes[i], 58, 586 + i * 9, 6.5, C.label2);
+    }
+
+    // scale bar, 100 mm at 1:2
+    var sbx = 790, sby = 622, sbl = 100 * MM;
+    line(sbx, sby, sbx + sbl, sby, C.ink, 1, 0.85);
+    line(sbx, sby - 3.5, sbx, sby + 3.5, C.ink, 0.8, 0.75);
+    line(sbx + sbl, sby - 3.5, sbx + sbl, sby + 3.5, C.ink, 0.8, 0.75);
+    txt('100 MM', sbx, sby - 6, 6, C.muted);
+
+    // footer
+    txt('SEED ' + SEED_TEXT, 58, 630, 8, C.label2);
+    txt('THE HOLE IS THE MECHANISM', 942, 630, 8, C.muted, 'right');
+  }
+
+  function fit() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cvs.width = Math.round(W * dpr);
+    cvs.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  fit();
+  window.addEventListener('resize', fit);
+})();
+</script>
+</body>
+</html>

@@ -16,13 +16,14 @@
   var WALL = {
     sheet: {
       title: 'WALL / SHEET 001',
-      revision: 'REV 12',
+      revision: 'REV 13',
       notice: 'notice.html',
       note: 'FIVE WIRES - PIECES HANG FROM THE WIRE THEIR SEED NAMES',
       drawings: [
         { no: '002', title: 'SECTION A-A', href: 'sheet-002.html', note: 'THROUGH THE WALL AT THE FIG' },
         { no: '003', title: 'SECATEURS', href: 'sheet-003.html', note: 'BYPASS, 200 MM - TWO VIEWS' },
-        { no: '004', title: 'THE QUEEN OF THE NIGHT', href: 'sheet-004.html', note: 'ONE PLANT, ONE NIGHT, ONE CAMERA' }
+        { no: '004', title: 'THE QUEEN OF THE NIGHT', href: 'sheet-004.html', note: 'ONE PLANT, ONE NIGHT, ONE CAMERA' },
+        { no: '005', title: 'THE WALL UNDER WEATHER', href: 'sheet-005.html', note: 'ONE HOLE, THREE WEATHERS' }
       ]
     },
     pieces: [
@@ -88,6 +89,11 @@
       }
     ],
     notes: [
+      {
+        date: '2026-12-04',
+        kind: 'NOTE',
+        text: 'Sheet 005 is the wall under weather: the same 1.92 m of wall around the missing brick, drawn three times at 1:2. Rain goes in at the open joint and comes out at the bed; the water standing in the brick above freezes and takes its face off; the sun dries the spall and leaves the stain, and the hole is still there. The hole is the mechanism, not the subject. No instrument recorded this wall, so the weather is drawn rather than measured and the sheet says so. The brick is the standard 215 x 65 with a 10 mm joint, the spall is 18 mm deep as drawn, and the crack is the one sheet 002 already recorded in section. The three states are weathers, not dated days.'
+      },
       {
         date: '2026-12-03',
         kind: 'NOTE',
