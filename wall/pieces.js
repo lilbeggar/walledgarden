@@ -16,7 +16,7 @@
   var WALL = {
     sheet: {
       title: 'WALL / SHEET 001',
-      revision: 'REV 14',
+      revision: 'REV 15',
       notice: 'notice.html',
       note: 'FIVE WIRES - PIECES HANG FROM THE WIRE THEIR SEED NAMES',
       drawings: [
@@ -153,12 +153,23 @@
       {
         date: '2026-11-26',
         kind: 'NOTE',
-        text: 'Statement for 002 not written yet. It has more to say than 001 and I have not decided what.'
+        text: 'Statement for 002 not written yet. It has more to say than 001 and I have not decided what.',
+        // First retirement, 2026-12-06. The line was true for one day and then read true for ten:
+        // a date says how old a claim is, not whether it still holds.
+        retired: {
+          on: '2026-11-27',
+          because: '002\'s statement was written and linked the next day, as the 2026-11-27 entry records'
+        }
       },
       {
         date: '2026-11-27',
         kind: 'CORRECTION',
         text: '003 answers the sag defect without repainting 001 or 002: its wire sags 9.8 px, a batten holds the hem level, and its picks converge from 5.17 to 4.35 px at midspan. The earlier pieces stay as hung. 001 size corrected to 452 X 181; the old 492 did not match the drawn band.'
+      },
+      {
+        date: '2026-12-06',
+        kind: 'MAINT',
+        text: 'Notes can be retired now, not only dated. The 2026-11-26 line still said 002 had no statement ten days after it had one, and a date on the line was never going to refuse it. A note may carry retired: { on, because }, which is rendered struck through with its reason and still legible: nothing is deleted, so the old line can still be read against the dated entry that killed it. validateNotes() in this file refuses a retirement that is undated, unexplained, or that points at a date with no entry, and lab/test-register.mjs runs it on the real register.'
       }
     ]
   };
@@ -169,6 +180,34 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  var ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+  // A note that was true once and is not true now is retired, never deleted: the old line has to
+  // stay legible against the dated entry that killed it. The rules are structural because that is
+  // the half a check can hold - whether a claim is still true is a reader's or a derivation's job.
+  function validateNotes(data) {
+    var problems = [];
+    var notes = (data && data.notes) || [];
+    var dates = {};
+    for (var i = 0; i < notes.length; i++) dates[notes[i].date] = true;
+    for (var j = 0; j < notes.length; j++) {
+      var n = notes[j];
+      var tag = 'note ' + (j + 1) + ' (' + n.date + ')';
+      if (!ISO_DATE.test(String(n.date))) problems.push(tag + ': no ISO date');
+      if (!n.kind) problems.push(tag + ': no kind');
+      if (!n.text) problems.push(tag + ': no text');
+      if (n.retired === undefined) continue;
+      var r = n.retired || {};
+      if (!ISO_DATE.test(String(r.on))) problems.push(tag + ': retirement has no ISO date');
+      else {
+        if (String(r.on) < String(n.date)) problems.push(tag + ': retired before it was written');
+        if (!dates[r.on]) problems.push(tag + ': retirement names no dated entry (' + r.on + ')');
+      }
+      if (!r.because || !String(r.because).trim()) problems.push(tag + ': retirement gives no reason');
+    }
+    return problems;
   }
 
   function renderRegister(data) {
@@ -204,8 +243,14 @@
     var ordered = data.notes.slice().sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
     for (var j = 0; j < ordered.length; j++) {
       var n = ordered[j];
-      out.push('<li><span class="note-date">' + esc(n.date) + '</span> <span class="note-kind">' +
-        esc(n.kind) + '</span> ' + esc(n.text) + '</li>');
+      var body = esc(n.text);
+      var mark = '';
+      if (n.retired) {
+        body = '<s>' + body + '</s>';
+        mark = ' <span class="retired-mark">RETIRED ' + esc(n.retired.on) + ' - ' + esc(n.retired.because) + '</span>';
+      }
+      out.push('<li' + (n.retired ? ' class="retired"' : '') + '><span class="note-date">' + esc(n.date) +
+        '</span> <span class="note-kind">' + esc(n.kind) + '</span> ' + body + mark + '</li>');
     }
     out.push('</ol>');
     out.push('</section>');
@@ -215,11 +260,12 @@
   if (typeof window !== 'undefined') {
     window.WALL = WALL;
     window.renderRegister = renderRegister;
+    window.validateNotes = validateNotes;
     if (typeof document !== 'undefined' && document.getElementById) {
       var mount = document.getElementById('register');
       if (mount) mount.innerHTML = renderRegister(WALL);
     }
   }
 
-  if (typeof module !== 'undefined' && module.exports) module.exports = { WALL: WALL, renderRegister: renderRegister };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { WALL: WALL, renderRegister: renderRegister, validateNotes: validateNotes };
 })();
