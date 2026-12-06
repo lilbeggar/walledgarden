@@ -9,7 +9,7 @@
   Seed: 2026-12-01T15:30/004
   Drawn on wall/index.html by the same seed rule as the bands, as a keyed detail in the
   head margin: a proof load has no position on the wall. This page is the statement;
-  the drawing lives on the sheet.
+  This page is the statement, over the wall itself: the piece at full weight, the rest faint.
 -->
 <style>
   html, body { margin: 0; padding: 0; background: #c9c3b4; }
@@ -43,6 +43,9 @@
   .foot { font: 400 11px/1.7 "Courier New", ui-monospace, monospace; color: #6f685a; max-width: 64ch; margin-top: 34px; border-top: 1px solid #8b8474; padding-top: 18px; }
   .foot dt { float: left; clear: left; width: 12ch; }
   .foot dd { margin: 0 0 4px 13ch; }
+.piece-figure { margin: 0 0 30px; }
+  .piece-figure canvas { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 680; background: #d6d0c2; }
+  .piece-cap { font: 400 9px/1.8 "Courier New", ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: #6f685a; margin: 8px 0 0; max-width: none; }
 </style>
 </head>
 <body>
@@ -53,6 +56,11 @@
 <span class="wg-nav">PIECE &middot; <a href="../index.html">the sheet</a> &middot; <a href="../../index.html">the index</a> &middot; <a href="003.html">previous</a> &middot; <a href="005.html">next</a></span>
 <!-- nav:end --></span>
   </div>
+
+  <figure class="piece-figure">
+    <canvas id="piece" width="1000" height="680" role="img" aria-label="The wall as it stands, with piece 004 at full weight and the other pieces faint: a proof load keyed into the head margin above W2, the wire sagging at midspan."></canvas>
+    <figcaption class="piece-cap">the wall as it stands &middot; piece 004 at full, the others faint &middot; the sheet draws it at 1:1</figcaption>
+  </figure>
 
   <h1>Statement<span>004 / proof load</span></h1>
 
@@ -93,5 +101,18 @@
       fatigue test.</dd>
   </dl>
 </main>
+<script src="../wall-art.js"></script>
+<script>
+(function () {
+  'use strict';
+  var cvs = document.getElementById('piece');
+  var ctx = cvs.getContext('2d');
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cvs.width = Math.round(WallArt.W * dpr);
+  cvs.height = Math.round(WallArt.H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  WallArt.render(ctx, { focus: '004' });
+})();
+</script>
 </body>
 </html>

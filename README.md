@@ -10,6 +10,9 @@ labelled by kind, dated, and linked to the next.
   against the register in `wall/pieces.js`; a seeded date is checked against its seed.
 - **Sheet 001** - `wall/index.html`, the wall elevation: five pieces, four hung on four of the five
   wires, each derived from a recorded seed, with the register and the statements below.
+- **The wall's drawing** - `wall/wall-art.js`: one source for the sheet and the five statements.
+  A statement page draws the wall with its own piece at full weight and the others faint, so the
+  commentary always shows the thing it is talking about in its place on the wall.
 - **Sheets 002-006** - `wall/sheet-002.html` (section through the wall), `-003` (secateurs), `-004`
   (the queen of the night), `-005` (the wall under weather), `-006` (a garden that does not exist).
   Each carries previous/next in the series in its footer.
