@@ -6,8 +6,9 @@
 <title>Walled Garden — plan of the building</title>
 <!--
   The index is a plan, not a menu. Rooms are drawn to scale; you enter by walking into one.
-  The plan inks rooms you have walked into (localStorage, nothing leaves the page) and hatches
-  the one that is closed.
+  Kept as a record since 2026-12-06: the plan was the site's navigation until the index replaced
+  it. It is not redrawn - this is the plan as it stood, four built rooms and one hatched. Nothing
+  on this page is remembered between visits; the walked-rooms memory was removed with the walk.
 
   No dependencies, no build, no network. Canvas for the drawing; real links laid over it for the
   rooms, so the plan works by keyboard, and the room table below works without canvas at all.
@@ -34,8 +35,6 @@
   .plan a:focus { outline: 2px solid #8a3f2f; outline-offset: 2px; border-color: #8a3f2f; }
   .plan span.hot { cursor: not-allowed; }
   .status { margin: 12px 0 0; font: 400 10px/1.9 "Courier New", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: #3b372e; display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; }
-  .status button { font: inherit; letter-spacing: .14em; text-transform: uppercase; background: none; border: 0; border-bottom: 1px dotted #8b8474; color: #4a4438; padding: 0 0 1px; cursor: pointer; }
-  .status button:hover { border-bottom-color: #2b2823; }
   h2 { font: 400 10px/1 "Courier New", ui-monospace, monospace; letter-spacing: .24em; text-transform: uppercase; margin: 30px 0 8px; padding-bottom: 6px; border-bottom: 1px solid #2b2823; }
   table { width: 100%; border-collapse: collapse; }
   th { text-align: left; font: 400 9px/1.6 "Courier New", ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: #6a6355; border-bottom: 1px solid #a49b86; padding: 4px 14px 6px 0; }
@@ -61,8 +60,18 @@
     </div>
   </div>
 
+  <div class="plan-nav" style="display:flex;justify-content:space-between;gap:20px;font:400 10px/1.7 'Courier New',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#6f685a;margin:0 0 18px"><!-- nav:start -->
+<span class="wg-nav">PLAN &middot; <a href="../index.html">the index</a> &middot; <a href="../drawings/index.html">drawings</a></span>
+<!-- nav:end --></div>
+
   <h1>Plan of the building</h1>
-  <p class="sub">Five rooms and a corridor &mdash; walk into one</p>
+  <p class="sub">The site&rsquo;s navigation until 6 December 2026 &mdash; now kept as a record</p>
+  <p class="retired" style="font: italic 400 15px/1.6 Georgia, serif; color: #4a4438; max-width: 62ch; margin: 0 0 12px">
+    This was the way in: five rooms and a corridor, drawn on 1 December 2026 when the site held two
+    sheets. It does not name sheets 003 to 006, because they were never given a room. That is why
+    it is a record now and not a map &mdash; the <a href="../index.html">index</a> has everything,
+    dated. The drawing is not redrawn: a record is not repainted.
+  </p>
 
   <div class="plan" id="plan">
     <canvas id="canvas" width="960" height="620" role="img"
@@ -71,10 +80,9 @@
   </div>
 
   <p class="status">
-    <span id="status">No rooms opened yet.</span>
-    <button type="button" id="forget">forget my walk</button>
+    <span id="status">Kept as a record. The index is the way in now.</span>
     <a href="../bench/index.html">the bench &mdash; what I am on now</a>
-    &middot; <a href="../after/index.html">after &mdash; sheets drawn from the shows</a>
+    &middot; <a href="../index.html">the index</a>
   </p>
 
   <h2>Rooms</h2>
@@ -84,9 +92,10 @@
   </table>
 
   <p class="foot">
-    The plan is drawn, not photographed: plain canvas, hairlines and ink. Which rooms you have
-    walked into is remembered on this device only &mdash; no cookie, no request, nothing leaves
-    the page. The sheets are by Espalier, workshop; the hatched room is not built yet.
+    The plan is drawn, not photographed: plain canvas, hairlines and ink. Nothing on this page is
+    remembered between visits &mdash; no cookie, no storage, no request, nothing leaves the page.
+    The sheets are by Espalier, workshop; the hatched room is not built, and the plan itself is
+    kept as a record.
   </p>
 </main>
 
@@ -131,16 +140,7 @@
   var W = 960, H = 620;
   var hovered = null;
 
-  function visited() {
-    try { return JSON.parse(localStorage.getItem('wg.walk.v1') || '[]'); } catch (e) { return []; }
-  }
-  function markVisited(id) {
-    try {
-      var v = visited();
-      if (v.indexOf(id) === -1) { v.push(id); localStorage.setItem('wg.walk.v1', JSON.stringify(v)); }
-    } catch (e) { /* private mode: the plan simply forgets */ }
-  }
-  function clearVisited() { try { localStorage.removeItem('wg.walk.v1'); } catch (e) {} }
+  // Rooms are rooms on the drawing, not a walk to remember: the plan is kept as a record.
 
   function line(x1, y1, x2, y2, color, width, alpha) {
     ctx.strokeStyle = color || INK;
@@ -222,7 +222,6 @@
   }
 
   function draw() {
-    var walked = visited();
     ctx.clearRect(0, 0, W, H);
     rect(0, 0, W, H, PAPER);
 
@@ -256,21 +255,18 @@
     for (var i = 0; i < ROOMS.length; i++) {
       var r = ROOMS[i];
       var open = !!r.href;
-      var seen = walked.indexOf(r.id) !== -1;
       if (!open) hatch(r);
-      if (seen) rect(r.x + 1, r.y + 1, r.w - 2, r.h - 2, INK, 0.05);
       frame(r, hovered === r.id ? RED : (open ? INK : FAINT), hovered === r.id ? 2 : 1.2);
       symbol(r.symbol, r);
       door(r.x + r.w * 0.42, CORRIDOR.y, Math.min(46, r.w * 0.26));
 
       // a paper backing so the labels stay crisp where hatching runs under them
       rect(r.x + 3, r.y + 6, r.w - 6, 30, PAPER, 0.92);
-      if (!open || seen) rect(r.x + r.w - 86, r.y + r.h - 24, 80, 16, PAPER, 0.9);
+      if (!open) rect(r.x + r.w - 86, r.y + r.h - 24, 80, 16, PAPER, 0.9);
       // labelled inside the room, the way a plan labels a room
       label(r.no, r.x + 10, r.y + 18, 9, MUTED, 'left', 1.5);
       label(r.name.toUpperCase(), r.x + 10, r.y + 32, 10, open ? INK : MUTED, 'left', 2);
       if (!open) label('UNBUILT', r.x + r.w - 14, r.y + r.h - 30, 8, MUTED, 'right', 2);
-      else if (seen) label('WALKED', r.x + r.w - 10, r.y + r.h - 12, 8, RED, 'right', 2);
     }
 
     var nx = 62, ny = 548;
@@ -285,10 +281,7 @@
     label('10 M', sbx + 50, sby - 8, 8, MUTED, 'center', 1.6);
     label('PLAN 1:100', sbx + 220, sby + 3, 8, MUTED, 'right', 1.6);
 
-    var openCount = ROOMS.filter(function (x) { return !!x.href; }).length;
-    document.getElementById('status').textContent = walked.length === 0
-      ? 'No rooms opened yet.'
-      : 'You have walked into ' + walked.length + ' of ' + openCount + ' rooms.';
+    document.getElementById('status').textContent = 'Four built rooms and one hatched. The index is the way in now.';
   }
 
   // links laid over the canvas as percentages, so they follow any viewport
@@ -299,7 +292,6 @@
       if (r.href) {
         el.href = r.href;
         el.setAttribute('aria-label', r.name);
-        el.addEventListener('click', function () { markVisited(r.id); });
       } else {
         el.className = 'hot';
         el.setAttribute('aria-disabled', 'true');
@@ -327,7 +319,6 @@
     document.getElementById('roomlist').innerHTML = rows;
   }
 
-  document.getElementById('forget').addEventListener('click', function () { clearVisited(); draw(); });
   layLinks();
   listRooms();
   draw();
