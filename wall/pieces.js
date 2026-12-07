@@ -16,7 +16,7 @@
   var WALL = {
     sheet: {
       title: 'WALL / SHEET 001',
-      revision: 'REV 15',
+      revision: 'REV 16',
       notice: 'notice.html',
       note: 'FIVE WIRES - PIECES HANG FROM THE WIRE THEIR SEED NAMES',
       drawings: [
@@ -24,7 +24,8 @@
         { no: '003', title: 'SECATEURS', href: 'sheet-003.html', note: 'BYPASS, 200 MM - TWO VIEWS' },
         { no: '004', title: 'THE QUEEN OF THE NIGHT', href: 'sheet-004.html', note: 'ONE PLANT, ONE NIGHT, ONE CAMERA' },
         { no: '005', title: 'THE WALL UNDER WEATHER', href: 'sheet-005.html', note: 'ONE HOLE, THREE WEATHERS' },
-        { no: '006', title: 'A GARDEN THAT DOES NOT EXIST', href: 'sheet-006.html', note: 'PLAN 1:25 - SET OUT FROM THE MISSING BRICK' }
+        { no: '006', title: 'A GARDEN THAT DOES NOT EXIST', href: 'sheet-006.html', note: 'PLAN 1:25 - SET OUT FROM THE MISSING BRICK' },
+        { no: '007', title: 'TIE MARKS', href: 'sheet-007.html', note: 'THREE OF TEN - 1:1 AND 8:1' }
       ]
     },
     pieces: [
@@ -90,6 +91,11 @@
       }
     ],
     notes: [
+      {
+        date: '2026-12-07',
+        kind: 'NOTE',
+        text: 'Sheet 007 is the mark a tie leaves. The W2 fig carries ten ties and sheet 001 draws every one; what each leaves behind is the thing the set has not drawn. Three of the ten are followed - loosened after six weeks, left on all season, broken in August - at 1:1, and the same three are cut at the tie and drawn at 8:1, because at actual size the marks are 2 px apart and cannot be told apart. The waist is 2.3 mm (9.7 to 7.4), the scar 2 mm deep, the kink 4 degrees. Nothing was cut and no tie was measured: the marks are derived from the drawing, the 4 mm jute width is the one assumption, and the histories are the drawing\'s, not a diary\'s. The register counts the ties; this sheet derives what they left.'
+      },
       {
         date: '2026-12-04',
         kind: 'NOTE',

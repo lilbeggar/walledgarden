@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espalier - Sheet 007, tie marks</title>
+<!--
+  SHEET 007 - TIE MARKS
+  The W2 fig carries ten ties and sheet 001 draws every one. What each tie leaves behind is
+  the thing the set has not drawn: the tie is removed, and the mark is the specimen. Three of
+  the ten are followed here - loosened after six weeks, left on all season, broken in August -
+  drawn at 1:1; the same three are cut at the tie and drawn at 8:1, because at actual size the
+  marks are two pixels apart and cannot be told apart.
+
+  Nothing was cut and no tie was measured. The marks are derived from the drawing, and the
+  4 mm jute width is the one assumption. The register counts the ties; this sheet derives what
+  they left.
+
+  Deterministic from the seed below (FNV-1a -> mulberry32). No dependencies, no build, no
+  network. Opens from file://.
+-->
+<style>
+  html, body { margin: 0; padding: 0; background: #c9c3b4; }
+  body {
+    min-height: 100vh;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 0;
+  }
+  .sheet { width: min(1000px, calc(100vw - 48px)); }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1000 / 680;
+    background: #d6d0c2;
+  }
+  .foot {
+    font: 11px/1.6 "Courier New", ui-monospace, monospace;
+    color: #4a4438;
+    padding: 12px 2px 0;
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #8b8474;
+    margin-top: 14px;
+  }
+  .foot a { color: #35312a; text-decoration: none; border-bottom: 1px dotted #a99f8c; }
+  .foot a:hover { text-decoration-color: #2f2b25; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <canvas id="sheet7" width="1000" height="680"></canvas>
+  <div class="foot">
+    <span>WALL / SHEET 007 - TIE MARKS - 1:1 AND 8:1</span>
+    <span><!-- nav:start -->
+<span class="wg-nav">DRAWING &middot; <a href="../index.html">the index</a> &middot; <a href="sheet-006.html">previous</a> &middot; <a href="../drawings/index.html">drawings</a></span>
+<!-- nav:end --></span>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var SEED_TEXT = '2026-12-07T08:08/007';
+  var W = 1000, H = 680;
+
+  // 1:1 at 1000 px: one millimetre of stem is 1.05 px on the sheet. The 8:1 detail is 8.4 px/mm.
+  var PXMM = 1.05;
+  var D8 = 8 * PXMM;
+
+  var cvs = document.getElementById('sheet7');
+  var ctx = cvs.getContext('2d');
+
+  var C = {
+    paper: '#d6d0c2',
+    ink: '#2f2b25',
+    muted: '#6f685a',
+    faint: '#8b8474',
+    label: '#4a4438',
+    bark: '#46512a',
+    barkDark: '#242b13',
+    barkLight: '#5d6935',
+    cambium: '#aebd7d',
+    young: '#77824a',
+    cut: '#e8dfc4',
+    wood: '#d3c39a',
+    woodLine: '#9e8a5e',
+    pith: '#efe6cb',
+    callus: '#a9835a',
+    scar: '#3a2f24'
+  };
+
+  function hash32(s) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function mulberry32(a) {
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function line(x1, y1, x2, y2, color, width, alpha) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width || 1;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  function rect(x, y, w, h, color, alpha) {
+    ctx.fillStyle = color;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.fillRect(x, y, w, h);
+    ctx.globalAlpha = 1;
+  }
+
+  function txt(s, x, y, size, color, align) {
+    ctx.fillStyle = color;
+    ctx.font = '400 ' + size + 'px "Courier New", ui-monospace, monospace';
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(s, x, y);
+    ctx.textAlign = 'left';
+  }
+
+  function spaced(s, x, y, size, color, gap) {
+    ctx.fillStyle = color;
+    ctx.font = '400 ' + size + 'px "Courier New", ui-monospace, monospace';
+    var cx = x;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (ch === ' ') { cx += gap * 1.6; continue; }
+      ctx.fillText(ch, cx, y);
+      cx += ctx.measureText(ch).width + gap;
+    }
+  }
+
+  function poly(pts, color, alpha) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  function outline(pts, color, width, alpha) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width || 0.8;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // the stub canvas has no arc: a disc is a low polygon, as on sheets 005 and 006
+  function disc(cx, cy, r, color, alpha) {
+    var pts = [], i;
+    for (i = 0; i < 16; i++) {
+      var a = (i / 16) * Math.PI * 2;
+      pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+    poly(pts, color, alpha);
+  }
+
+  function tick(x, y) {
+    line(x - 3, y - 3, x + 3, y + 3, C.faint, 0.7, 0.9);
+  }
+
+  // ------------------------------------------------------------------ the sheet
+  function frame() {
+    var fx = 40, fy = 40, fw = 920, fh = 600;
+    line(fx, fy, fx + fw, fy, C.faint, 1, 1);
+    line(fx + fw, fy, fx + fw, fy + fh, C.faint, 1, 1);
+    line(fx + fw, fy + fh, fx, fy + fh, C.faint, 1, 1);
+    line(fx, fy + fh, fx, fy, C.faint, 1, 1);
+    var t = 10;
+    line(fx - t, fy, fx - 2, fy, C.faint, 1, 0.9);
+    line(fx, fy - t, fx, fy - 2, C.faint, 1, 0.9);
+    line(fx + fw + t, fy, fx + fw + 2, fy, C.faint, 1, 0.9);
+    line(fx + fw, fy - t, fx + fw, fy - 2, C.faint, 1, 0.9);
+    line(fx - t, fy + fh, fx - 2, fy + fh, C.faint, 1, 0.9);
+    line(fx, fy + fh + t, fx, fy + fh + 2, C.faint, 1, 0.9);
+    line(fx + fw + t, fy + fh, fx + fw + 2, fy + fh, C.faint, 1, 0.9);
+    line(fx + fw, fy + fh + t, fx + fw, fy + fh + 2, C.faint, 1, 0.9);
+  }
+
+  function header() {
+    spaced('ESPALIER', 58, 74, 13, C.ink, 3);
+    txt('SHEET 007 / TIE MARKS', 942, 70, 9, C.muted, 'right');
+    txt('THREE SHOOTS, ONE TIE SITE EACH - 1:1', 942, 84, 8, C.muted, 'right');
+    txt('THE TIE IS REMOVED. WHAT IS LEFT IS THE SPECIMEN.', 58, 96, 8.5, C.muted);
+    txt('DRAWN FROM THE TEN TIES ON SHEET 001 - NOTHING WAS CUT.', 58, 108, 7.5, C.muted);
+  }
+
+  // ---------------------------------------------------------------- the specimens
+  var STEM = {
+    baseY: 455,
+    len: 300 * PXMM,          // 300 mm of shoot, actual size
+    wBase: 9.7 * PXMM,
+    wTop: 4.2 * PXMM,
+    tieT: 0.44,               // the tie site, 0.44 of the way up from the cut
+    tieMM: 4.0,               // jute width
+    markMM: 7.0               // the band the jute leaves
+  };
+
+  function stemCX(cx, t, kind) {
+    // a shoot is not a rule: a gentle wander, then the break in C
+    var x = cx + 1.1 * Math.sin(t * 5.2);
+    if (kind === 'C' && t > STEM.tieT) x += 12.0 * ((t - STEM.tieT) / (1 - STEM.tieT));
+    return x;
+  }
+
+  function stemEdges(cx, kind) {
+    var N = 96, L = [], R = [], i, t, y, r, ctr;
+    var tieHalfT = (STEM.tieMM * PXMM) / 2 / STEM.len;
+    var t0 = STEM.tieT;
+    for (i = 0; i <= N; i++) {
+      t = i / N;
+      y = STEM.baseY - t * STEM.len;
+      r = (STEM.wBase + (STEM.wTop - STEM.wBase) * t) / 2;
+      ctr = stemCX(cx, t, kind);
+      if (kind === 'B') {
+        var u = (t - t0) / tieHalfT;
+        if (Math.abs(u) < 1) {
+          r *= 1 - 0.237 * (1 - Math.pow(Math.abs(u), 3));
+        }
+      }
+      L.push([ctr - r, y]);
+      R.push([ctr + r, y]);
+    }
+    return [L, R];
+  }
+
+  function stemBody(cx, kind) {
+    var e = stemEdges(cx, kind), i, pts = [];
+    for (i = 0; i < e[0].length; i++) pts.push(e[0][i]);
+    for (i = e[1].length - 1; i >= 0; i--) pts.push(e[1][i]);
+    poly(pts, C.bark, 1);
+    outline(pts, C.barkDark, 0.8, 0.9);
+
+    // the cut end: a clean cut, seen nearly edge-on
+    var rBase = STEM.wBase / 2, basePts = [], j, a;
+    for (j = 0; j < 14; j++) {
+      a = (j / 14) * Math.PI * 2;
+      basePts.push([cx + rBase * Math.cos(a), STEM.baseY + 1.9 * Math.sin(a)]);
+    }
+    poly(basePts, C.cut, 1);
+    outline(basePts, C.barkDark, 0.5, 0.8);
+
+    // the growing tip: soft, not cut
+    var tip = STEM.baseY - STEM.len;
+    var tipX = stemCX(cx, 1, kind);
+    poly([[tipX - 2.2, tip + 6], [tipX, tip - 1.5], [tipX + 2.2, tip + 6]], C.young, 1);
+    outline([[tipX - 2.2, tip + 6], [tipX, tip - 1.5], [tipX + 2.2, tip + 6]], C.barkDark, 0.5, 0.7);
+
+    // a light line down one side: a stem is round, not a flat stick
+    var s, tt, sy, sx;
+    for (s = 0; s < 40; s++) {
+      tt = s / 40;
+      sy = STEM.baseY - tt * STEM.len;
+      sx = stemCX(cx, tt, kind) - 1.3;
+      line(sx, sy, sx + 0.2, sy - STEM.len / 40, C.barkLight, 0.6, 0.4);
+    }
+
+    // bark flecks
+    var f;
+    for (f = 0; f < 14; f++) {
+      tt = 0.04 + f * 0.066;
+      sy = STEM.baseY - tt * STEM.len;
+      sx = stemCX(cx, tt, kind) + ((f % 3) - 1) * 1.3;
+      rect(sx, sy, 0.8, 2.2, C.barkDark, 0.35);
+    }
+  }
+
+  function stemNodes(cx, kind) {
+    var ns = [0.16, 0.29, 0.55, 0.68, 0.82], i, y, r, side, nx;
+    for (i = 0; i < ns.length; i++) {
+      y = STEM.baseY - ns[i] * STEM.len;
+      r = (STEM.wBase + (STEM.wTop - STEM.wBase) * ns[i]) / 2;
+      nx = stemCX(cx, ns[i], kind);
+      line(nx - r + 0.6, y, nx + r - 0.6, y + 0.6, C.barkDark, 0.5, 0.55);
+      side = (i % 2 === 0) ? 1 : -1;
+      // a bud: 2.4 mm long, pointing away from the stem
+      poly([[nx + side * r, y - 0.6], [nx + side * (r + 2.4), y + 1.4],
+            [nx + side * r, y + 2.8]], C.young, 1);
+      outline([[nx + side * r, y - 0.6], [nx + side * (r + 2.4), y + 1.4],
+               [nx + side * r, y + 2.8]], C.barkDark, 0.4, 0.65);
+    }
+  }
+
+  function tieMark(cx, kind) {
+    var yTie = STEM.baseY - STEM.tieT * STEM.len;
+    var r = (STEM.wBase + (STEM.wTop - STEM.wBase) * STEM.tieT) / 2;
+    var half = (STEM.markMM * PXMM) / 2;
+    var edge = (STEM.tieMM * PXMM) / 2;
+    var ctr = stemCX(cx, STEM.tieT, kind);
+
+    if (kind === 'A') {
+      // six weeks of jute: a band, darker bark, nothing else
+      rect(ctr - r - 0.4, yTie - half, 2 * r + 0.8, half * 2, C.barkDark, 0.32);
+      line(ctr - r, yTie - half, ctr + r, yTie - half, C.barkDark, 0.5, 0.65);
+      line(ctr - r, yTie + half, ctr + r, yTie + half, C.barkDark, 0.5, 0.65);
+    } else if (kind === 'B') {
+      // all season: the waist, with callus at both edges of the jute
+      line(ctr - r, yTie - edge, ctr + r, yTie - edge, C.callus, 1.2, 0.95);
+      line(ctr - r, yTie + edge, ctr + r, yTie + edge, C.callus, 1.2, 0.95);
+      line(ctr - r, yTie, ctr + r, yTie, C.barkDark, 0.4, 0.35);
+    } else {
+      // the jute broke: a scar on the wire side
+      var rr = 2.1;   // 2 mm deep
+      poly([[ctr + r - rr, yTie - 3.0], [ctr + r + 0.8, yTie - 1.2],
+            [ctr + r + 0.5, yTie + 2.0], [ctr + r - rr, yTie + 3.2]], C.scar, 1);
+      outline([[ctr + r - rr, yTie - 3.0], [ctr + r + 0.8, yTie - 1.2],
+               [ctr + r + 0.5, yTie + 2.0], [ctr + r - rr, yTie + 3.2]], C.callus, 0.5, 0.9);
+    }
+
+    // the site marked from outside, drafting marks (not on the plant)
+    line(ctr - r - 15, yTie, ctr - r - 4, yTie, C.faint, 0.6, 0.85);
+    line(ctr - r - 3.5, yTie - 2.4, ctr - r - 3.5, yTie + 2.4, C.ink, 0.6, 0.8);
+    line(ctr + r + 3.5, yTie - 2.4, ctr + r + 3.5, yTie + 2.4, C.ink, 0.6, 0.8);
+    txt(kind, ctr - r - 22, yTie + 2.4, 6.8, C.ink);
+  }
+
+  function specimens() {
+    var at = [
+      { x: 630, k: 'A', name: 'LOOSENED', l1: 'JUTE OFF 12 JUL - BAND 7 MM', l2: 'NO SWELLING' },
+      { x: 760, k: 'B', name: 'LEFT ON', l1: 'ALL SEASON - 9.7 > 7.4 MM', l2: 'CALLUS AT BOTH EDGES' },
+      { x: 890, k: 'C', name: 'BROKEN', l1: 'AUG - SCAR 2 MM', l2: 'KINK 4 DEGREES' }
+    ];
+    var i, s;
+    for (i = 0; i < at.length; i++) {
+      s = at[i];
+      stemBody(s.x, s.k);
+      stemNodes(s.x, s.k);
+      tieMark(s.x, s.k);
+      txt(s.k, s.x - 34, 476, 13, C.ink);
+      txt(s.name, s.x - 15, 471, 7.4, C.ink);
+      txt(s.l1, s.x - 34, 487, 6.4, C.label);
+      txt(s.l2, s.x - 34, 497, 6.4, C.label);
+    }
+  }
+
+  // ------------------------------------------------------------ the 8:1 sections
+  var SEC = {
+    x0: 58,
+    x1: 310,
+    tx: 184,
+    R0: 9.7 * D8 / 2,          // 40.7 px
+    RT: 7.4 * D8 / 2,          // 31.1 px
+    halfTie: 2.0 * D8          // half of the 4 mm jute: 16.8 px
+  };
+
+  function secR(x, kind) {
+    var u = (x - SEC.tx) / SEC.halfTie;
+    var R = SEC.R0;
+    // a stem's edge is not a rule: a small, fixed undulation
+    R += 0.55 * Math.sin(x * 1.9) + 0.35 * Math.sin(x * 0.7 + 1.2);
+    if (kind === 'B' && Math.abs(u) < 1) {
+      R = SEC.R0 - (SEC.R0 - SEC.RT) * (1 - Math.pow(Math.abs(u), 3));
+      var c1 = Math.exp(-Math.pow((x - (SEC.tx - SEC.halfTie - 3)) / 3.2, 2));
+      var c2 = Math.exp(-Math.pow((x - (SEC.tx + SEC.halfTie + 3)) / 3.2, 2));
+      R += 3.0 * (c1 + c2);
+      R += 0.4 * Math.sin(x * 1.9);
+    }
+    if (kind === 'C') R += 0.4 * Math.sin(x * 1.4 + 0.4);
+    return R;
+  }
+
+  function bandPts(inset, kind) {
+    var top = [], bot = [], x, R;
+    for (x = SEC.x0; x <= SEC.x1; x += 1.5) {
+      R = secR(x, kind) - inset;
+      if (R < 7) R = 7;
+      top.push([x, SEC.cy - R]);
+      bot.push([x, SEC.cy + R]);
+    }
+    var pts = top.slice();
+    for (var i = bot.length - 1; i >= 0; i--) pts.push(bot[i]);
+    return pts;
+  }
+
+  function sectionRow(kind, cy, title) {
+    SEC.cy = cy;
+    var x, R, i, f, topPts, botPts;
+    txt(title, 58, cy - 50, 6.8, C.ink);
+
+    // bark, then the wood inside it
+    var outer = bandPts(0, kind), wood = bandPts(6, kind);
+    poly(outer, C.bark, 1);
+    outline(outer, C.barkDark, 0.8, 1);
+    poly(wood, C.wood, 1);
+    outline(wood, C.woodLine, 0.5, 0.9);
+
+    // bark fissures, the cambium line and the cut ends: a stem, not a diagram
+    var fx, Rtop, Rbot, k;
+    for (fx = SEC.x0 + 9; fx < SEC.x1 - 9; fx += 17) {
+      Rtop = secR(fx, kind);
+      Rbot = secR(fx, kind);
+      line(fx, cy - Rtop + 1.2, fx + 0.4, cy - Rtop + 4.0, C.barkDark, 0.4, 0.16);
+      line(fx + 3, cy + Rbot - 4.0, fx + 3.4, cy + Rbot - 1.2, C.barkDark, 0.4, 0.15);
+    }
+    var camTop = [], camBot = [];
+    for (fx = SEC.x0; fx <= SEC.x1; fx += 2) {
+      Rtop = secR(fx, kind);
+      camTop.push([fx, cy - (Rtop - 4)]);
+      camBot.push([fx, cy + (Rtop - 4)]);
+    }
+    for (k = 0; k < camTop.length - 1; k++) {
+      line(camTop[k][0], camTop[k][1], camTop[k + 1][0], camTop[k + 1][1], C.cambium, 0.5, 0.35);
+      line(camBot[k][0], camBot[k][1], camBot[k + 1][0], camBot[k + 1][1], C.cambium, 0.5, 0.35);
+    }
+    line(SEC.x0 + 1.6, cy - secR(SEC.x0 + 1.6, kind) + 1, SEC.x0 + 1.6,
+         cy + secR(SEC.x0 + 1.6, kind) - 1, C.barkDark, 0.7, 0.55);
+    line(SEC.x1 - 1.6, cy - secR(SEC.x1 - 1.6, kind) + 1, SEC.x1 - 1.6,
+         cy + secR(SEC.x1 - 1.6, kind) - 1, C.barkDark, 0.7, 0.55);
+
+    // A: the band is a mark on the bark only, no change of section
+    if (kind === 'A') {
+      var bw = (STEM.markMM * D8) / 2;
+      var t1 = [], t2 = [], b1 = [], b2 = [];
+      for (x = SEC.tx - bw; x <= SEC.tx + bw; x += 1.5) {
+        R = secR(x, kind);
+        t1.push([x, cy - R]);
+        t2.push([x, cy - (R - 6)]);
+        b1.push([x, cy + (R - 6)]);
+        b2.push([x, cy + R]);
+      }
+      var stripTop = t1.slice(), k;
+      for (k = t2.length - 1; k >= 0; k--) stripTop.push(t2[k]);
+      var stripBot = b1.slice();
+      for (k = b2.length - 1; k >= 0; k--) stripBot.push(b2[k]);
+      poly(stripTop, C.barkDark, 0.55);
+      poly(stripBot, C.barkDark, 0.55);
+      line(SEC.tx - bw, cy - SEC.R0, SEC.tx - bw, cy + SEC.R0, C.barkDark, 0.5, 0.6);
+      line(SEC.tx + bw, cy - SEC.R0, SEC.tx + bw, cy + SEC.R0, C.barkDark, 0.5, 0.6);
+    }
+
+    // rings follow the wood's outer edge, so a constriction runs through them
+    var fr = [0.38, 0.62, 0.84];
+    for (i = 0; i < fr.length; i++) {
+      f = fr[i];
+      topPts = [];
+      botPts = [];
+      for (x = SEC.x0; x <= SEC.x1; x += 2) {
+        R = secR(x, kind) - 6;
+        if (R < 7) R = 7;
+        topPts.push([x, cy - R * f]);
+        botPts.push([x, cy + R * f]);
+      }
+      for (x = 0; x < topPts.length - 1; x++) {
+        line(topPts[x][0], topPts[x][1], topPts[x + 1][0], topPts[x + 1][1],
+             C.woodLine, 0.5, 0.45);
+        line(botPts[x][0], botPts[x][1], botPts[x + 1][0], botPts[x + 1][1],
+             C.woodLine, 0.5, 0.45);
+      }
+    }
+
+    // pith: 2 mm across, straight through the waist
+    rect(SEC.x0 + 2, cy - 8.4, (SEC.x1 - SEC.x0) - 4, 16.8, C.pith, 1);
+    line(SEC.x0 + 2, cy - 8.4, SEC.x1 - 2, cy - 8.4, C.woodLine, 0.4, 0.7);
+    line(SEC.x0 + 2, cy + 8.4, SEC.x1 - 2, cy + 8.4, C.woodLine, 0.4, 0.7);
+
+    if (kind === 'B') {
+      // callus at the two edges of the jute
+      var lipX = [SEC.tx - SEC.halfTie, SEC.tx + SEC.halfTie];
+      for (i = 0; i < 2; i++) {
+        x = lipX[i];
+        R = secR(x, kind);
+        poly([[x - 4.5, cy - R], [x - 1.2, cy - R - 3.0], [x + 4.0, cy - R + 1.0],
+              [x - 2.0, cy - R + 1.6]], C.callus, 0.95);
+        poly([[x - 4.5, cy + R], [x - 1.2, cy + R + 3.0], [x + 4.0, cy + R - 1.0],
+              [x - 2.0, cy + R - 1.6]], C.callus, 0.95);
+      }
+      // the dimension that is the argument
+      var Rm = secR(SEC.tx, kind);
+      line(SEC.tx, cy - Rm, SEC.tx, cy + Rm, C.ink, 0.7, 0.9);
+      tick(SEC.tx, cy - Rm);
+      tick(SEC.tx, cy + Rm);
+      rect(SEC.tx + 4, cy - 6, 20, 12, C.paper, 1);
+      txt('7.4', SEC.tx + 6, cy + 2.5, 6.2, C.ink);
+      txt('TIE SITE', SEC.tx - 18, cy - Rm - 6, 5.5, C.muted);
+    }
+
+    if (kind === 'C') {
+      // the scar: a 2 mm wound on the wire side
+      var nx = SEC.tx;
+      var scarPts = [[nx - 21, cy - SEC.R0 + 2], [nx - 6, cy - SEC.R0 + 8],
+                     [nx, cy - SEC.R0 + 16.8], [nx + 7, cy - SEC.R0 + 7],
+                     [nx + 21, cy - SEC.R0 + 2]];
+      poly(scarPts, C.scar, 1);
+      outline(scarPts, C.callus, 0.6, 0.9);
+      for (i = 0; i < 4; i++) {
+        line(nx - 12 + i * 7, cy - SEC.R0 + 5, nx - 10 + i * 7, cy - SEC.R0 + 11,
+             C.callus, 0.5, 0.5);
+      }
+      line(nx + 10, cy - SEC.R0 + 16, nx + 26, cy - SEC.R0 - 2, C.faint, 0.5, 0.7);
+      txt('SCAR 2.0', nx + 29, cy - SEC.R0 - 1, 6.2, C.label);
+    }
+
+    if (kind === 'A') {
+      // a normal diameter, measured for the comparison
+      line(292, cy - SEC.R0, 292, cy + SEC.R0, C.faint, 0.6, 0.8);
+      tick(292, cy - SEC.R0);
+      tick(292, cy + SEC.R0);
+      txt('9.7', 295, cy + 2.5, 6.4, C.ink);
+    }
+  }
+
+  function sections() {
+    txt('LONGITUDINAL SECTIONS AT THE TIE - 8:1 - 30 MM OF STEM', 58, 128, 6.8, C.muted);
+    sectionRow('A', 200, 'A - JUTE OFF 12 JULY, AFTER SIX WEEKS');
+    sectionRow('B', 310, 'B - LEFT ON ALL SEASON');
+    sectionRow('C', 420, 'C - JUTE BROKE IN AUGUST');
+    txt('BARK 0.7 MM - WOOD - PITH 2 MM; THE PITH RUNS THROUGH THE WAIST.', 58, 472, 6.4, C.label);
+  }
+
+  // ------------------------------------------------------------------- middle key
+  function groupTitle() {
+    txt('THE THREE SHOOTS AT 1:1 - ONE TIE SITE EACH', 630, 128, 6.8, C.muted);
+  }
+
+  function keyAndScale() {
+    txt('KEY', 340, 196, 7, C.ink);
+    var keys = [['BARK', C.bark], ['WOOD', C.wood], ['PITH', C.pith], ['CALLUS', C.callus]];
+    var i, y;
+    for (i = 0; i < keys.length; i++) {
+      y = 212 + i * 16;
+      rect(340, y - 7, 10, 7, keys[i][1], 1);
+      outline([[340, y - 7], [350, y - 7], [350, y], [340, y]], C.ink, 0.4, 0.6);
+      txt(keys[i][0], 355, y, 6, C.label);
+    }
+
+    txt('SCALE 1:1', 340, 300, 6, C.muted);
+    var x = 340, w = 50 * PXMM;
+    line(x, 308, x + w, 308, C.ink, 0.8, 0.9);
+    line(x, 304, x, 312, C.ink, 0.6, 0.9);
+    line(x + w, 304, x + w, 312, C.ink, 0.6, 0.9);
+    line(x + w / 2, 305, x + w / 2, 311, C.ink, 0.5, 0.8);
+    txt('0', x, 321, 5.6, C.muted);
+    txt('25', x + w / 2, 321, 5.6, C.muted, 'center');
+    txt('50 MM', x + w, 321, 5.6, C.muted, 'right');
+
+    txt('THE SECTIONS ARE 8:1.', 340, 352, 6, C.label);
+    txt('THE SHOOTS ARE ACTUAL SIZE.', 340, 362, 6, C.label);
+  }
+
+  // ------------------------------------------------------------------- rest
+  function notes() {
+    txt('NOTES - WHAT THE TIE LEFT', 58, 512, 8.5, C.ink);
+
+    var A = [
+      '1  THE FIG IS SHEET 001\'S. ITS TEN TIES ARE DRAWN THERE;',
+      '   WHAT EACH LEFT WAS NOT. THREE ARE FOLLOWED HERE.',
+      '2  A - JUTE OFF 12 JULY, AFTER SIX WEEKS: A BAND 7 MM WIDE,',
+      '   THE BARK DARKER, NO SWELLING.',
+      '3  B - LEFT ON ALL SEASON: 9.7 MM ABOVE AND BELOW THE TIE,',
+      '   7.4 MM AT IT; CALLUS AT BOTH EDGES.'
+    ];
+    var B = [
+      '4  C - THE JUTE BROKE IN AUGUST: A SCAR 2 MM DEEP AND A',
+      '   KINK OF 4 DEGREES; THE SHOOT GREW ON, OFF THE WIRE.',
+      '5  AT ACTUAL SIZE THE THREE MARKS ARE 2 PX APART AND',
+      '   CANNOT BE TOLD APART. THE TIE IS THE MISSING PART.',
+      '6  NOTHING WAS CUT AND NO TIE WAS MEASURED. THE JUTE IS',
+      '   ASSUMED 4 MM; THE DIAMETERS ARE AS DRAWN AT 8:1.'
+    ];
+    var i;
+    for (i = 0; i < A.length; i++) txt(A[i], 58, 526 + i * 9.5, 6.4, C.label);
+    for (i = 0; i < B.length; i++) txt(B[i], 520, 526 + i * 9.5, 6.4, C.label);
+  }
+
+  function finding() {
+    spaced('AT ACTUAL SIZE THE MARKS ARE 2 PX APART.', 58, 598, 8.8, C.ink, 2.4);
+    spaced('THE TIE IS THE PART THAT IS MISSING.', 58, 613, 8.8, C.muted, 2.4);
+  }
+
+  function footer() {
+    txt('SEED ' + SEED_TEXT, 58, 630, 8, C.label);
+    txt('SHEET 007 / TIE MARKS - 1:1, DETAIL 8:1 / DRAWN, NOT CUT', 942, 630, 8, C.muted, 'right');
+  }
+
+  function draw() {
+    var i;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, W, H);
+
+    var rng = mulberry32(hash32(SEED_TEXT));
+    for (i = 0; i < 1500; i++) {
+      var px = rng() * W, py = rng() * H, pa = 0.012 + rng() * 0.03;
+      rect(px, py, 1, 1, rng() < 0.55 ? '#4a4438' : '#fbf8ef', pa);
+    }
+
+    frame();
+    header();
+    sections();
+    specimens();
+    groupTitle();
+    keyAndScale();
+    notes();
+    finding();
+    footer();
+  }
+
+  function fit() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cvs.width = Math.round(W * dpr);
+    cvs.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  fit();
+  window.addEventListener('resize', fit);
+})();
+</script>
+</body>
+</html>
+

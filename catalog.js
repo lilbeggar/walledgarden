@@ -43,6 +43,11 @@
     // Everything dated, newest first. The wall's rows are checked against wall/pieces.js.
     items: [
       {
+        kind: 'drawing', no: '007', title: 'tie marks', href: 'wall/sheet-007.html',
+        date: '2026-12-07', seed: '2026-12-07T08:08/007', wall: 'sheet',
+        hook: 'three of the ten ties on the W2 fig, followed to the marks they leave: 1:1 and 8:1, because at actual size they are 2 px apart'
+      },
+      {
         kind: 'drawing', no: '001', title: 'the wall', href: 'wall/index.html',
         date: '2026-11-24', seed: '2026-11-24T12:00/001', wall: 'sheet', pinned: true,
         hook: 'five pieces, four hung on four of five wires; the register and the statements sit below the drawing'
@@ -139,7 +144,7 @@
       {
         id: 'drawings', title: 'drawings',
         matchKinds: ['drawing', 'plan'], matchTags: [],
-        intro: 'The six sheets and the other drawings, oldest first. Sheet 001 is the wall; 002 to 006 were made after it.'
+        intro: 'The seven sheets and the other drawings, oldest first. Sheet 001 is the wall; 002 to 007 were made after it.'
       },
       {
         id: 'from-the-shows', title: 'from the shows', series: true,
