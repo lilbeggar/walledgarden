@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espalier - Sheet 008, two faces, one morning</title>
+<!--
+  SHEET 008 - TWO FACES, ONE MORNING
+  Sheet 005 draws the wall under weather and never names the face it looks at. On the morning of
+  2026-12-09 the year's first frost melted in the sun and still held in the shade, at the same hour.
+  So the variable 005 left out is aspect, and this sheet draws it: the same 1.92 m of wall, the same
+  hole, the same crack and the same spall, at one hour, on the two faces that a low morning sun
+  reaches and does not. A is wet and dark; B is white and still frozen.
+  The bond is corrected here: 005 laid the joint inside the 215 mm brick, so its wall carried 8.9
+  bricks in 1.92 m; 215 + 10 carries 8.5, which is what this sheet draws.
+  No instrument measured the morning. The hour is the one she saw, both faces at once, and the
+  orientation - A south-east, B north-west - is an assumption, not a survey.
+  Deterministic from the seed below (FNV-1a -> mulberry32). No dependencies, no build, no network.
+  Opens from file://.
+-->
+<style>
+  html, body { margin: 0; padding: 0; background: #c9c3b4; }
+  body {
+    min-height: 100vh;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 0;
+  }
+  .sheet { width: min(1000px, calc(100vw - 48px)); }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1000 / 680;
+    background: #d6d0c2;
+  }
+  .foot {
+    font: 11px/1.6 "Courier New", ui-monospace, monospace;
+    color: #4a4438;
+    padding: 12px 2px 0;
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #8b8474;
+    margin-top: 14px;
+  }
+  .foot a { color: #35312a; text-decoration: none; border-bottom: 1px dotted #a99f8c; }
+  .foot a:hover { text-decoration-color: #2f2b25; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <canvas id="sheet8" width="1000" height="680"></canvas>
+  <div class="foot">
+    <span>WALL / SHEET 008 - TWO FACES, ONE MORNING - 1:2</span>
+    <span><!-- nav:start -->
+<span class="wg-nav">DRAWING &middot; <a href="../index.html">the index</a> &middot; <a href="sheet-007.html">previous</a> &middot; <a href="../drawings/index.html">drawings</a></span>
+<!-- nav:end --></span>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var SEED_TEXT = '2026-12-09T12:02/008';
+  var W = 1000, H = 680;
+  var SX = 58, MM = 0.46;                  // 1:2, the scale sheets 003 and 005 use
+  var LEN = 1920, SHM = 300;               // the wall: 1.92 m, four courses cut at joint centres
+  var BW = 215, BJ = 10, BHM = 65;         // a standard brick and its joint, in millimetres
+  var PX = BW + BJ;                        // 225 mm, one brick plus one joint
+  var PY = (BHM + BJ) * MM;                // 34.5 px, one course plus one joint
+  var SH = 4 * PY;                         // 138 px = 300 mm
+  var TOPS = [120, 284];
+  var HOLE0 = 900, HOLE1 = HOLE0 + BW;     // 900-1115 mm from the left arris
+  var CRACK_MM = 1010;                     // above the middle of the hole
+  var CRACK_LEN = 150;                     // from the top edge down to the hole
+
+  var cvs = document.getElementById('sheet8');
+  var ctx = cvs.getContext('2d');
+
+  var C = {
+    paper: '#d6d0c2',
+    ink: '#2f2b25',
+    muted: '#6f685a',
+    faint: '#8b8474',
+    label2: '#4a4438',
+    rime: '#ece9dd',
+    wet: '#c7c4b8',
+    warm: '#c99a4e',
+    dark: '#241f1a',
+    inner: '#3b342c'
+  };
+
+  // A is the face the first sun reaches; B is the face it does not. Wet joints are dark and
+  // glossy, rime joints are white - that is what carries the read at this scale.
+  var PAL = {
+    sun:   { mortar: '#6d6557', face: '#7a4638', dark: '#6b3d31', light: '#8a5242',
+             joint: '#3a352d' },
+    shade: { mortar: '#8e8a80', face: '#b4b9b7', dark: '#a8adab', light: '#c0c5c2',
+             joint: '#6b675e' }
+  };
+
+  function hash32(s) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function mulberry32(a) {
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function line(x1, y1, x2, y2, color, width, alpha) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width || 1;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  function rect(x, y, w, h, color, alpha) {
+    ctx.fillStyle = color;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.fillRect(x, y, w, h);
+    ctx.globalAlpha = 1;
+  }
+
+  function txt(s, x, y, size, color, align) {
+    ctx.fillStyle = color;
+    ctx.font = '400 ' + size + 'px "Courier New", ui-monospace, monospace';
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(s, x, y);
+    ctx.textAlign = 'left';
+  }
+
+  function spaced(s, x, y, size, color, gap) {
+    ctx.fillStyle = color;
+    ctx.font = '400 ' + size + 'px "Courier New", ui-monospace, monospace';
+    var cx = x;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (ch === ' ') { cx += gap * 1.6; continue; }
+      ctx.fillText(ch, cx, y);
+      cx += ctx.measureText(ch).width + gap;
+    }
+  }
+
+  function poly(pts, color, alpha) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  function outline(pts, color, width, alpha) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width || 0.8;
+    ctx.globalAlpha = (alpha === undefined) ? 1 : alpha;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // six-pointed ice spur - the stub canvas has no arc, and at this size a polygon is enough
+  function star(x, y, r, color, alpha) {
+    var pts = [], i;
+    for (i = 0; i < 6; i++) {
+      var a = (i / 6) * Math.PI * 2;
+      var rr = (i % 2) ? r * 0.38 : r;
+      pts.push([x + rr * Math.cos(a), y + rr * Math.sin(a)]);
+    }
+    poly(pts, color, alpha);
+  }
+
+  function dot(x, y, r, color, alpha) {
+    var pts = [], i;
+    for (i = 0; i < 8; i++) {
+      var a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+      pts.push([x + r * Math.cos(a), y + r * Math.sin(a)]);
+    }
+    poly(pts, color, alpha);
+  }
+
+  // The two faces are the same wall turned round: a face is measured from its own left arris.
+  function XA(mm) { return SX + mm * MM; }
+  function XB(mm) { return SX + (LEN - mm) * MM; }
+
+  // One brick is one brick on both faces, so the irregularity comes from a hash, not from an rng
+  // each face would consume differently.
+  function jit(c, b, k) {
+    var h = hash32(SEED_TEXT + '|' + c + '|' + b + '|' + k);
+    return ((h % 2000) / 2000) - 0.5;
+  }
+
+  // ------------------------------------------------ the courses
+  function bricks(top, state, X) {
+    var st = PAL[state], c, n, k;
+    for (c = 0; c < 4; c++) {
+      var rowY = top + c * PY;
+      var off = (c % 2) ? BW / 2 : 0;                 // running bond, half a brick
+      for (n = -1; n < 10; n++) {
+        var s0 = off + n * PX, s1 = s0 + BW;
+        if (s0 > LEN) break;
+        if (s1 < 0) continue;
+        if (c === 2 && s0 === HOLE0) continue;        // the missing brick
+        var m0 = Math.max(s0, 0) + 0.4, m1 = Math.min(s1, LEN) - 0.4;
+        if (m1 - m0 < 8) continue;
+        var x0 = X(m0), x1 = X(m1);
+        var y0 = rowY + 0.3, y1 = rowY + BHM * MM - 0.3;
+        var t = jit(c, n, 9);
+        var tint = t > 0.34 ? st.light : (t < -0.34 ? st.dark : st.face);
+        var j = 0.5;
+
+        poly([
+          [x0 + jit(c, n, 0) * j, y0 + jit(c, n, 1) * j],
+          [x1 + jit(c, n, 2) * j, y0 + jit(c, n, 3) * j],
+          [x1 + jit(c, n, 4) * j, y1 + jit(c, n, 5) * j],
+          [x0 + jit(c, n, 6) * j, y1 + jit(c, n, 7) * j]
+        ], tint, 1);
+
+        // the face is not flat: three fixed flecks and a darker bed line
+        for (k = 0; k < 3; k++) {
+          var sx = m0 + (m1 - m0) * (0.2 + 0.6 * (jit(c, n, 20 + k * 2) + 0.5));
+          var sy = y0 + (y1 - y0) * (0.3 + 0.4 * (jit(c, n, 21 + k * 2) + 0.5));
+          rect(X(sx), sy, 1.4, 1, k === 1 ? C.paper : st.dark, 0.16);
+        }
+
+        if (state === 'sun') {
+          // melt water: the top edge catches the light, the face holds the water dark
+          line(x0, y0 + 0.5, x1, y0 + 0.5, C.wet, 0.9, 0.30);
+          line(x0, y1 - 1.0, x1, y1 - 1.0, st.dark, 0.9, 0.30);
+        } else {
+          // rime is a deposit, not a rule: an irregular cap on the top edge of every brick,
+          // thicker on some than others, and only the top edge is bright
+          var ch = 2.2 + (jit(c, n, 41) + 0.5) * 3.0;
+          poly([
+            [x0, y0 - 0.4], [x1, y0 - 0.4],
+            [x1 + jit(c, n, 42) * 3, y0 + ch * 0.55],
+            [x1 - 7, y0 + ch],
+            [x0 + 12, y0 + ch * 0.78],
+            [x0 + jit(c, n, 43) * 4, y0 + ch * 0.45]
+          ], '#fbfaf2', Math.min(0.97, 0.74 + jit(c, n, 44) * 0.2));
+          line(x0, y0 + 0.2, x1, y0 + 0.2, '#ffffff', 1.3, 0.65);
+        }
+      }
+    }
+  }
+
+  // ------------------------------------------------ the hole
+  function socket(top, state, X) {
+    var y0 = top + 2 * PY, y1 = y0 + BHM * MM;
+    var a = X(HOLE0), b = X(HOLE1);
+    var lo = Math.min(a, b), hi = Math.max(a, b), w = hi - lo, h = y1 - y0;
+    var st = PAL[state];
+
+    // a brick taken out: the socket is brick-shaped and its bed is still in it
+    poly([[lo + 0.8, y0 + 0.6], [hi - 0.8, y0 + 1.0], [hi - 1.2, y1 - 0.9], [lo + 1.0, y1 - 1.3]],
+         C.dark, 0.98);
+    poly([[lo + 4, y0 + 4], [hi - 4, y0 + 4.4], [hi - 4.4, y1 - 3.8], [lo + 4.4, y1 - 4.2]],
+         C.inner, 0.95);
+
+    if (state === 'sun') {
+      // the sun reaches into the socket: the top of the inner leaf is lit, the bed is wet
+      poly([[lo + 6, y0 + 5], [hi - 6, y0 + 5.4], [hi - 6.6, y0 + 0.55 * h], [lo + 6.6, y0 + 0.55 * h]],
+           '#7d6a52', 0.45);
+      poly([[lo + 0.8, y0 + 0.6], [lo + 7, y0 + 1.2], [lo + 2.0, y0 + 7]], st.mortar, 0.85);
+      poly([[hi - 0.8, y0 + 1.0], [hi - 7, y0 + 1.6], [hi - 1.2, y0 + 8]], st.mortar, 0.85);
+      // water standing on the bed, dark down the leaf, a drop on the lip
+      rect(lo + 5, y1 - 6.4, w - 10, 2.6, '#3f4440', 0.5);
+      line(lo + 14, y0 + 9, lo + 12, y1 - 5, '#2b2a26', 1.0, 0.35);
+      line(lo + w * 0.58, y0 + 9, lo + w * 0.62, y1 - 5, '#2b2a26', 0.8, 0.25);
+      line(lo + 3, y1 - 2.6, hi - 3, y1 - 2.6, C.wet, 1.4, 0.6);
+      dot(lo + w * 0.72, y1 - 1.2, 1.4, C.wet, 0.5);
+    } else {
+      // the brick above the opening is capped white, the bed has become a shelf for the frost
+      poly([[lo + 4, y0 + 4], [hi - 4, y0 + 4.4], [hi - 4.4, y1 - 3.8], [lo + 4.4, y1 - 4.2]],
+           '#cfd3cc', 0.22);
+      poly([[lo + 0.8, y0 + 0.6], [lo + 7, y0 + 1.2], [lo + 2.0, y0 + 7]], st.mortar, 0.85);
+      poly([[hi - 0.8, y0 + 1.0], [hi - 7, y0 + 1.6], [hi - 1.2, y0 + 8]], st.mortar, 0.85);
+      line(lo + 0.8, y0 + 0.8, hi - 0.8, y0 + 1.2, C.rime, 1.6, 0.9);
+      line(lo + 1.0, y1 - 1.1, hi - 1.2, y1 - 0.9, C.rime, 1.4, 0.75);
+      rect(lo + 5, y1 - 7.2, w - 10, 3.2, C.rime, 0.4);
+      line(lo + 6, y1 - 6.6, hi - 6, y1 - 6.4, C.rime, 1.2, 0.8);
+      star(lo + 18, y1 - 9, 1.5, C.rime, 0.9);
+      star(hi - 22, y0 + 8, 1.3, C.rime, 0.85);
+    }
+  }
+
+  // ------------------------------------------------ the spall: the brick above lost its face
+  // Open at the bottom, where the flake runs into the joint: fill the patch, outline only the
+  // fracture, and the same polygon reads as a missing face rather than plaster stuck on.
+  function spall(top, state, X) {
+    var y1 = top + PY + BHM * MM - 0.6;
+    var a = X(HOLE0 + 6), b = X(HOLE0 + 102);
+    var lo = Math.min(a, b), hi = Math.max(a, b);
+    var p = [
+      [lo, y1], [lo + 7, y1 - 1.6], [lo + 12, y1 - 7.0], [lo + 21, y1 - 5.6],
+      [lo + 28, y1 - 8.4], [lo + 33, y1 - 5.0], [hi, y1 - 1.8], [hi - 2, y1]
+    ];
+    var edge = [p[1], p[2], p[3], p[4], p[5], p[6]];
+    var i;
+
+    poly(p, state === 'shade' ? '#eeeade' : '#8f5c46', 1);
+    for (i = 0; i < 4; i++) {
+      rect(lo + 6 + i * 9, y1 - 2.4 - (i % 2) * 2.2, 4 + i, 1.2, '#7d6a54', 0.4);
+    }
+    rect(lo + 15, y1 - 4.2, 6, 1, '#d6c6a4', 0.30);
+    for (i = 0; i < edge.length - 1; i++) {
+      line(edge[i][0], edge[i][1], edge[i + 1][0], edge[i + 1][1], '#2f2a24', 1.3, 0.9);
+    }
+    line(lo + 2, y1 - 0.8, hi - 3, y1 - 0.8, '#dccba6', 0.9, 0.4);
+    line(lo + 1, y1 + 0.8, hi - 2, y1 + 0.8, '#3a332b', 0.9, 0.45);
+
+    if (state === 'shade') {
+      for (i = 0; i < edge.length - 1; i++) {
+        line(edge[i][0], edge[i][1] - 0.9, edge[i + 1][0], edge[i + 1][1] - 0.9,
+             C.rime, 1.0, 0.85);
+      }
+      star(lo + 30, y1 - 6.0, 1.4, C.rime, 0.85);
+      star(lo + 12, y1 - 2.2, 1.1, C.rime, 0.8);
+    } else {
+      // dry again at the fracture, so the chip shows its shadow instead of frost
+      line(lo + 21, y1 - 5.6, lo + 17, y1 - 12.5, '#6f6250', 0.6, 0.5);
+      line(lo + 32, y1 - 5.2, lo + 35, y1 - 10.5, '#6f6250', 0.5, 0.38);
+    }
+  }
+
+  // ------------------------------------------------ the crack sheet 002 recorded
+  function crack(top, state, X) {
+    var mmY = [0, 25, 50, 75, 100, 125, 150];
+    var mmX = [0, -4, 2, -5, 1, -6, -3];
+    var pts = [], i;
+    for (i = 0; i < mmY.length; i++) {
+      pts.push([X(CRACK_MM + mmX[i]), top + mmY[i] * MM]);
+    }
+    if (state === 'shade') {
+      for (i = 0; i < pts.length - 1; i++) {
+        line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], C.rime, 2.2, 0.55);
+      }
+    } else {
+      for (i = 0; i < pts.length - 1; i++) {
+        line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], '#cfc9b8', 2.0, 0.22);
+      }
+    }
+    for (i = 0; i < pts.length - 1; i++) {
+      line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], '#3a332b', 1.15, 0.8);
+    }
+    // the small fork, drawn where 002 records it
+    line(X(CRACK_MM + 1), top + 70 * MM, X(CRACK_MM + 26), top + 74 * MM, '#3a332b', 0.8, 0.5);
+    line(X(CRACK_MM + 26), top + 74 * MM, X(CRACK_MM + 33), top + 68 * MM, '#3a332b', 0.7, 0.4);
+  }
+
+  // ------------------------------------------------ what the morning left
+  function melt(top, X) {
+    var y0 = top + (150 + BHM) * MM;      // from the hole's bottom edge
+    var y1 = top + 270 * MM;              // to a line 30 mm above the band's bottom edge
+    var a = X(950), b = X(1085);
+    var lo = Math.min(a, b), hi = Math.max(a, b);
+    var mid = (y0 + y1) / 2;
+
+    poly([
+      [lo, y0], [hi, y0], [hi - 6, mid], [hi - 16, y1],
+      [lo + 22, y1], [lo + 10, mid]
+    ], '#5a3a29', 0.18);
+    // where the water stopped: it dried back to this line and left it
+    line(lo + 22, y1, hi - 16, y1, '#4a2f21', 1.2, 0.42);
+    line(lo + 26, y1 - 3.2, hi - 20, y1 - 3.2, '#4a2f21', 0.8, 0.24);
+    // two runs down the face from the socket's lip
+    line(lo + 40, y0 - 1.5, lo + 34, y1 - 1.5, '#50331f', 0.9, 0.20);
+    line(lo + 78, y0 - 1.5, hi - 40, y1 - 1.5, '#50331f', 0.7, 0.15);
+    // one drop still standing at the lip
+    dot(lo + 96, y0 - 1.2, 1.3, C.wet, 0.45);
+  }
+
+  function frostWork(top) {
+    var c, i, y, mm, w;
+    // frost stands in the recesses: broken strokes along each joint, not a continuous line
+    for (c = 1; c <= 3; c++) {
+      y = top + c * PY - BJ * MM * 0.5;
+      for (i = 0; i < 16; i++) {
+        mm = (i * 131 + c * 53) % 1850;
+        w = 5 + ((i * 17) % 24);
+        line(SX + mm * MM, y, SX + Math.min(LEN, mm + w) * MM, y, C.rime, 1.4,
+             0.42 + ((i * 7) % 4) * 0.10);
+      }
+    }
+    for (i = 0; i < 10; i++) {
+      mm = (i * 157 + 21) % 1880;
+      star(SX + mm * MM, top + 6 + ((i * 29) % 126), 0.7 + ((i * 5) % 4) * 0.2,
+           C.rime, 0.20 + ((i * 3) % 4) * 0.08);
+    }
+  }
+
+  // cold air stands low: on the shaded face the frost is heaviest in the bottom course
+  function rimeGather(top, X) {
+    var y0 = top + 225 * MM, y1 = top + 300 * MM, i, mm;
+    rect(SX, y0, LEN * MM, y1 - y0, '#f2f0e6', 0.20);
+    line(SX, y0 + 0.5, SX + LEN * MM, y0 + 0.5, C.rime, 1.1, 0.5);
+    for (i = 0; i < 18; i++) {
+      mm = (i * 127 + 40) % 1900;
+      star(SX + mm * MM, y0 + 7 + ((i * 11) % 16), 0.9 + ((i * 3) % 3) * 0.3,
+           C.rime, 0.45 + ((i * 5) % 4) * 0.1);
+    }
+  }
+
+  // ------------------------------------------------ the joints, which is where the two faces differ
+  function joints(top, state) {
+    var c, y, x0 = SX, x1 = SX + LEN * MM;
+    for (c = 1; c <= 3; c++) {
+      y = top + c * PY - BJ * MM * 0.5;
+      if (state === 'sun') {
+        line(x0, y, x1, y, '#2f2a24', 2.6, 0.38);            // wet: the joint goes dark
+        line(x0, y - 1.0, x1, y - 1.0, '#cfcbc0', 0.8, 0.25); // and holds the light
+      } else {
+        line(x0, y, x1, y, C.rime, 2.6, 0.62);              // the recess holds the frost
+        line(x0, y - 0.6, x1, y - 0.6, '#ffffff', 0.9, 0.55);
+      }
+    }
+  }
+
+  // ------------------------------------------------ one face of the wall
+  function panel(top, state, X) {
+    var st = PAL[state];
+    rect(SX, top, LEN * MM, SH, st.mortar, 1);
+    bricks(top, state, X);
+    joints(top, state);
+
+    if (state === 'sun') {
+      rect(SX, top, LEN * MM, SH, '#2f2a24', 0.07);
+      rect(SX, top, LEN * MM, SH, '#f0e2c4', 0.04);
+    } else {
+      rect(SX, top, LEN * MM, SH, '#ece9dd', 0.10);
+    }
+
+    socket(top, state, X);
+    spall(top, state, X);
+    crack(top, state, X);
+
+    if (state === 'sun') {
+      melt(top, X);
+    } else {
+      frostWork(top);
+      rimeGather(top, X);
+    }
+
+    // the band is cut out of a continuing wall
+    line(SX, top, SX + LEN * MM, top, C.faint, 0.8, 0.45);
+    line(SX, top + SH, SX + LEN * MM, top + SH, C.faint, 0.8, 0.45);
+  }
+
+  // ------------------------------------------------ the plan: which way each face looks
+  function plan() {
+    var cx = 800, cy = 505, half = 94, t = 10.75;   // 1.92 m by 215 mm at 1:10
+    var L = cx - half, R = cx + half, T = cy - t, B = cy + t;
+    var bar = [[L, T], [R, T], [R, B], [L, B]];
+    var i, x;
+
+    poly(bar, '#8a6157', 0.92);
+    outline(bar, C.ink, 0.8, 0.7);
+
+    // A: the south-east face, and the sun low on it
+    line(L, B, R, B, C.warm, 1.8, 0.95);
+    // B: the north-west face, hatched as the face in shade
+    for (i = 0; i < 9; i++) {
+      x = L + 10 + i * 20;
+      line(x, T, x - 6, T - 6, C.muted, 0.7, 0.45);
+    }
+
+    txt('B - NW, SHADE', cx, T - 14, 6.5, C.label2, 'center');
+    txt('A - SE, SUN', cx, B + 15, 6.5, C.label2, 'center');
+
+    // the first sun, low and south-east, raking A
+    dot(R + 34, B + 34, 4.4, C.warm, 0.9);
+    line(R + 26, B + 27, R - 8, B + 5, C.ink, 0.9, 0.6);
+    line(R - 8, B + 5, R - 1, B + 4, C.ink, 0.9, 0.6);
+    line(R - 8, B + 5, R - 6, B + 13, C.ink, 0.9, 0.6);
+    txt('FIRST SUN', 942, 574, 6, C.muted, 'right');
+
+    // north, which in this plan is up and to the right: the wall runs NE-SW
+    line(L - 46, cy + 30, L - 22, cy - 10, C.ink, 0.9, 0.75);
+    line(L - 22, cy - 10, L - 31, cy - 8, C.ink, 0.9, 0.75);
+    line(L - 22, cy - 10, L - 14, cy - 15, C.ink, 0.9, 0.75);
+    txt('N', L - 34, cy - 16, 6.5, C.ink);
+
+    txt('PLAN 1:10', 656, 436, 6.5, C.muted);
+  }
+
+  // ------------------------------------------------ the sheet
+  function draw() {
+    var i;
+
+    var fx = 40, fy = 40, fw = 920, fh = 600;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, W, H);
+
+    var rng = mulberry32(hash32(SEED_TEXT));
+
+    // paper tooth, the same rule as sheets 001 to 007
+    for (i = 0; i < 1400; i++) {
+      var px = rng() * W, py = rng() * H, pa = 0.012 + rng() * 0.03;
+      rect(px, py, 1, 1, rng() < 0.55 ? '#4a4438' : '#fbf8ef', pa);
+    }
+
+    // frame and corner ticks
+    line(fx, fy, fx + fw, fy, C.faint, 1, 1);
+    line(fx + fw, fy, fx + fw, fy + fh, C.faint, 1, 1);
+    line(fx + fw, fy + fh, fx, fy + fh, C.faint, 1, 1);
+    line(fx, fy + fh, fx, fy, C.faint, 1, 1);
+    var t = 10;
+    line(fx - t, fy, fx - 2, fy, C.faint, 1, 0.9);
+    line(fx, fy - t, fx, fy - 2, C.faint, 1, 0.9);
+    line(fx + fw + t, fy, fx + fw + 2, fy, C.faint, 1, 0.9);
+    line(fx + fw, fy - t, fx + fw, fy - 2, C.faint, 1, 0.9);
+    line(fx - t, fy + fh, fx - 2, fy + fh, C.faint, 1, 0.9);
+    line(fx, fy + fh + t, fx, fy + fh + 2, C.faint, 1, 0.9);
+    line(fx + fw + t, fy + fh, fx + fw + 2, fy + fh, C.faint, 1, 0.9);
+    line(fx + fw, fy + fh + t, fx + fw, fy + fh + 2, C.faint, 1, 0.9);
+
+    // header
+    spaced('ESPALIER', 58, 76, 13, C.ink, 3);
+    txt('SHEET 008 / TWO FACES, ONE MORNING', 942, 72, 9, C.muted, 'right');
+    txt('THE SAME WALL, THE SAME FROST, THE SAME HOUR', 942, 86, 8, C.muted, 'right');
+    txt('DATUM: ONE OBSERVATION, 2026-12-09 - THE FIRST FROST MELTED IN THE SUN AND HELD IN THE SHADE.',
+        58, 96, 8, C.muted);
+
+    // the two faces
+    txt('A  THE FACE THE FIRST SUN REACHES - WATER, NOT FROST', 58, 114, 9, C.ink);
+    txt("HOLE 900-1115 MM FROM A'S LEFT ARRIS", 942, 114, 7, C.muted, 'right');
+    txt('B  THE FACE IT DOES NOT - FROST, STILL THERE', 58, 278, 9, C.ink);
+    txt("HOLE 805-1020 MM FROM B'S LEFT ARRIS", 942, 278, 7, C.muted, 'right');
+
+    panel(TOPS[0], 'sun', XA);
+    panel(TOPS[1], 'shade', XB);
+
+    // notes
+    var notes = [
+      "1  THE WALL IS SHEET 005'S: 1.92 M, FOUR COURSES OF 215 X 65, A 10 MM JOINT. THE SAME HOLE.",
+      '2  A IS WET AND DARK, B IS WHITE: WATER DARKENS BRICK AND RIME COVERS IT. THE BRICK UNDER BOTH IS 005.',
+      '3  THE BOND IS CORRECTED: 005 PUT THE JOINT INSIDE THE 215 MM AND CARRIED 8.9 BRICKS; 1.92 M HOLDS 8.5.',
+      '4  THE CRACK RUNS 150 MM FROM THE TOP EDGE TO THE HOLE: FROZEN ON B, WET ON A.',
+      '5  THE FROST ON B GATHERS LOW AND IN THE JOINTS, WHERE THE COLD AIR STANDS.',
+      "6  THE MELT ON A RAN DOWN FROM THE HOLE AND DRIED BACK TO A LINE 30 MM ABOVE THE BAND'S BOTTOM EDGE.",
+      '7  NO INSTRUMENT MEASURED THIS MORNING: THE HOUR IS THE ONE SHE SAW, BOTH FACES AT ONCE.',
+      '8  A SOUTH-EAST AND B NORTH-WEST IS AN ASSUMPTION. THIS DRAWS THE DIFFERENCE, NOT THE COMPASS.',
+      '9  AT 1:2 A CRYSTAL IS UNDER A PIXEL, SO THE RIME IS DRAWN AS TONE AND EDGE, NOT AS CRYSTALS.'
+    ];
+    txt('NOTES - ONE HOUR, TWO FACES - 1:2', 58, 436, 8, C.ink);
+    for (i = 0; i < notes.length; i++) {
+      txt(notes[i], 58, 450 + i * 9.5, 6.4, C.label2);
+    }
+
+    plan();
+
+    // scale bar: 100 mm at 1:2
+    var sbx = 58, sby = 566, sbl = 100 * MM;
+    line(sbx, sby, sbx + sbl, sby, C.ink, 1, 0.85);
+    line(sbx, sby - 3.5, sbx, sby + 3.5, C.ink, 0.8, 0.75);
+    line(sbx + sbl, sby - 3.5, sbx + sbl, sby + 3.5, C.ink, 0.8, 0.75);
+    txt('100 MM', sbx, sby - 6, 6, C.muted);
+
+    // footer
+    txt('SEED ' + SEED_TEXT, 58, 616, 8, C.label2);
+    txt('ONE HOUR, ONE WALL, TWO FACES', 942, 616, 8, C.muted, 'right');
+  }
+
+  function fit() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cvs.width = Math.round(W * dpr);
+    cvs.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  fit();
+  window.addEventListener('resize', fit);
+})();
+</script>
+</body>
+</html>

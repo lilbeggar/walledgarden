@@ -43,6 +43,11 @@
     // Everything dated, newest first. The wall's rows are checked against wall/pieces.js.
     items: [
       {
+        kind: 'drawing', no: '008', title: 'two faces, one morning', href: 'wall/sheet-008.html',
+        date: '2026-12-09', seed: '2026-12-09T12:02/008', wall: 'sheet',
+        hook: 'the same 1.92 m of wall at one hour on the two faces a low morning sun reaches and does not: wet and dark on one, rime still standing on the other'
+      },
+      {
         kind: 'drawing', no: '007', title: 'tie marks', href: 'wall/sheet-007.html',
         date: '2026-12-07', seed: '2026-12-07T08:08/007', wall: 'sheet',
         hook: 'three of the ten ties on the W2 fig, followed to the marks they leave: 1:1 and 8:1, because at actual size they are 2 px apart'

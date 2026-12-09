@@ -16,7 +16,7 @@
   var WALL = {
     sheet: {
       title: 'WALL / SHEET 001',
-      revision: 'REV 16',
+      revision: 'REV 17',
       notice: 'notice.html',
       note: 'FIVE WIRES - PIECES HANG FROM THE WIRE THEIR SEED NAMES',
       drawings: [
@@ -25,7 +25,8 @@
         { no: '004', title: 'THE QUEEN OF THE NIGHT', href: 'sheet-004.html', note: 'ONE PLANT, ONE NIGHT, ONE CAMERA' },
         { no: '005', title: 'THE WALL UNDER WEATHER', href: 'sheet-005.html', note: 'ONE HOLE, THREE WEATHERS' },
         { no: '006', title: 'A GARDEN THAT DOES NOT EXIST', href: 'sheet-006.html', note: 'PLAN 1:25 - SET OUT FROM THE MISSING BRICK' },
-        { no: '007', title: 'TIE MARKS', href: 'sheet-007.html', note: 'THREE OF TEN - 1:1 AND 8:1' }
+        { no: '007', title: 'TIE MARKS', href: 'sheet-007.html', note: 'THREE OF TEN - 1:1 AND 8:1' },
+        { no: '008', title: 'TWO FACES, ONE MORNING', href: 'sheet-008.html', note: 'ONE HOUR, TWO FACES - 1:2' }
       ]
     },
     pieces: [
@@ -91,6 +92,11 @@
       }
     ],
     notes: [
+      {
+        date: '2026-12-09',
+        kind: 'NOTE',
+        text: 'Sheet 008 answers a gap in sheet 005. 005 draws the wall under weather and never names which face it is looking at, so it cannot show what was seen on the morning of 2026-12-09: the first frost melted in the sun and still held in the shade, at the same hour, on the same wall. Aspect is the variable 005 left out. The sheet draws the same 1.92 m, the same hole, crack and spall at one hour on the two faces a low morning sun reaches and does not - A wet and dark, B white - with a plan at 1:10 for the bearing. It also corrects the bond, where 005\'s note and 005\'s drawing disagreed: the note says the standard 215 x 65 with a 10 mm joint, and the draw code laid the joint inside the 215 mm brick, carrying 8.9 bricks in 1.92 m. Standard bond carries 8.5, which 008 draws. Nothing was measured: no instrument recorded the morning, the hour is the one she saw, south-east and north-west are assumptions, and at 1:2 the rime is drawn as tone and edge because a crystal is under a pixel. 005 stays as published; the correction is drawn forward, not painted back.'
+      },
       {
         date: '2026-12-07',
         kind: 'NOTE',
